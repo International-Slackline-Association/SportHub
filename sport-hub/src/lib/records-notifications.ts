@@ -12,7 +12,7 @@ import { getEmailsByRole } from './user-query-service';
 import { sendMail, siteUrl } from './mailer';
 import { formatFileSize, RECORDS_TEAM_EMAIL } from './records-rules';
 import { evidenceFolderUrl } from './records-evidence';
-import { getCountryByCode } from '@utils/countries';
+import { countryDisplayName } from '@utils/countries';
 import type { WorldRecordTableItem, WorldRecordOrFirstTableItem } from './relational-types';
 
 export type ClaimEvent = 'submitted' | 'approved' | 'changes_requested' | 'rejected';
@@ -46,7 +46,7 @@ async function athleteEmails(entry: WorldRecordOrFirstTableItem): Promise<string
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const country = (code?: string) => (code && getCountryByCode(code)?.name) || code?.toUpperCase();
+const country = (code?: string) => countryDisplayName(code);
 
 /** Witness email addresses (older claims had one contact field that could be a phone number). */
 const witnessEmails = (entry: WorldRecordOrFirstTableItem) =>

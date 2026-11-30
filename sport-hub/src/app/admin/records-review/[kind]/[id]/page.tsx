@@ -11,7 +11,7 @@ import { evidenceFolderUrl } from '@lib/records-evidence';
 import type { RecordCategoryTableItem } from '@lib/relational-types';
 import { getReviewContext } from 'src/app/admin/records-review/actions';
 import { ClaimStatusBadge } from 'src/app/world_records/components/claimStatus';
-import { getCountryByCode } from '@utils/countries';
+import { countryDisplayName } from '@utils/countries';
 import ReviewActions from './ReviewActions';
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 type Props = { params: Promise<{ kind: string; id: string }> };
 
 /** Claims store ISO codes, imported rows country names. */
-const countryName = (country?: string) => (country && getCountryByCode(country)?.name) || country;
+const countryName = (country?: string) => countryDisplayName(country);
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   if (children === undefined || children === null || children === '') return null;

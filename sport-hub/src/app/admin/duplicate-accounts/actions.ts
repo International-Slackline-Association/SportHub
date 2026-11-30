@@ -9,7 +9,7 @@ import type {
   EventMetadataRecord,
   UserProfileRecord,
 } from '@lib/relational-types';
-import { getCountryByCode } from '@utils/countries';
+import { normalizeCountryToIoc } from '@utils/countries';
 import { getAllEventDataRaw } from '@lib/data-services';
 import { requireUserManager } from '@lib/authorization';
 
@@ -77,10 +77,10 @@ function getUpdatedProfile(primaryProfile: UserProfileRecord | null, secondaryPr
     updatedUserProfile.birthdate = secondaryProfile.birthdate;
   }
 
-  const primaryCountryCode = getCountryByCode(primaryProfile?.country || '')?.code;
-  const secondaryCountryCode = getCountryByCode(secondaryProfile?.country || '')?.code;
-  if (secondaryCountryCode && !primaryCountryCode) {
-    updatedUserProfile.country = secondaryCountryCode;
+  const primaryIoc = normalizeCountryToIoc(primaryProfile?.country || '');
+  const secondaryIoc = normalizeCountryToIoc(secondaryProfile?.country || '');
+  if (secondaryIoc && !primaryIoc) {
+    updatedUserProfile.country = secondaryIoc;
   }
   
   return updatedUserProfile;

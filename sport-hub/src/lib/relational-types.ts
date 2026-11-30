@@ -36,6 +36,7 @@ export interface UserProfileRecord extends UserTableRecord {
   name?: string;
   surname?: string;
   email?: string;
+  /** IOC code (e.g. FRA), not ISO-2. */
   country?: string;
   city?: string;
   birthdate?: string;
@@ -448,6 +449,8 @@ export interface ContestResult {
   rank: number; // | undefined
   id?: string;
   name: string; // ?
+  /** Athlete nationality (IOC code, e.g. FRA — same as Profile.country). */
+  country?: string;
   isaPoints: number;
   isPending: boolean;
   stats?: string;

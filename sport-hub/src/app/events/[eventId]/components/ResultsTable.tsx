@@ -1,46 +1,47 @@
 'use client';
 
-import { useMemo } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import Link from 'next/link';
 import Table from '@ui/Table';
 import { kebabCaseToTitleCase } from '@utils/strings';
+import { Country } from '@ui/Badge';
+import { ContestResult } from '@lib/relational-types';
 
-export type ResultsTableRow = {
-  userId: string;
-  name: string;
-  place: string;
-  points?: number;
-};
-
-const columnHelper = createColumnHelper<ResultsTableRow>();
+const columnHelper = createColumnHelper<ContestResult>();
 const linkClassName = 'text-link hover:text-link-hover hover:underline font-medium';
 
 const columns = [
-  columnHelper.accessor('place', {
+  columnHelper.accessor('rank', {
     header: 'Place',
     size: 48,
   }),
   columnHelper.accessor('name', {
     header: 'Athlete',
     cell: info => {
-      const userId = info.row.original.userId;
+      const userId = info.row.original.id;
       let formattedName = info.getValue();
       if (formattedName.includes('-')) {
         formattedName = kebabCaseToTitleCase(formattedName);
       }
 
-      return userId ? (
-        <Link href={`/athlete/${userId}`} className={linkClassName}>
-          {formattedName}
-        </Link>
-      ) : (
-        <>{formattedName}</>
+      return (
+        <div className="flex flex-row items-center gap-2">
+          <Country countryCode={info.row.original.country ?? ''} iconOnly height={16} width={16} />
+          <div className="flex items-center gap-2">
+            {userId ? (
+              <Link href={`/athlete/${userId}`} className={linkClassName}>
+                {formattedName}
+              </Link>
+            ) : (
+              <>{formattedName}</>
+            )}
+          </div>
+        </div>
       );
     },
     size: 180,
   }),
-  columnHelper.accessor('points', {
+  columnHelper.accessor('isaPoints', {
     header: 'Points',
     cell: info => {
       const value = info.getValue();
@@ -50,27 +51,18 @@ const columns = [
   }),
 ];
 
-type ResultsTableProps = {
-  data: ResultsTableRow[];
-};
-
-const ResultsTable = ({ data }: ResultsTableProps) => {
-  const sortedData = useMemo(() => {
-    return [...data].sort((a, b) => {
-      const placeA = parseInt(a.place, 10);
-      const placeB = parseInt(b.place, 10);
-      if (!Number.isNaN(placeA) && !Number.isNaN(placeB)) return placeA - placeB;
-      return String(a.place).localeCompare(String(b.place));
-    });
-  }, [data]);
-  return (
-    <Table
-      options={{
-        columns,
-        data: sortedData,
-      }}
-    />
-  );
-};
+const ResultsTable = ({ data }: { data: ContestResult[] }) => (
+  <Table
+    options={{
+      columns,
+      data,
+      initialState: {
+        sorting: [
+          { id: 'rank', desc: false },
+        ],
+      }
+    }}
+  />
+);
 
 export default ResultsTable;

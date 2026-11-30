@@ -4,7 +4,7 @@ import { Country, Role } from '@ui/Badge';
 import { LabelValuePair } from '@ui/LabelValuePair';
 import { StackedMediaCard } from '@ui/StackedMediaCard';
 import { ProfileMediaLinks } from '@ui/ProfileMediaLinks';
-import { getCountryByCode } from '@utils/countries';
+import { countryDisplayName } from '@utils/countries';
 import Image from 'next/image';
 import styles from "./styles.module.css";
 import { formatDateRange } from '@utils/dates';
@@ -83,7 +83,7 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 		verified,
 	} = event;
 
-	const countryName = getCountryByCode(country?.toLowerCase() || "")?.name;
+	const countryName = countryDisplayName(country);
   const youtubeId = extractYouTubeId(thumbnailUrl || '');
 	const dateRange = formatDateRange(new Date(startDate), new Date(endDate));
 

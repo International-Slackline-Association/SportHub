@@ -1,8 +1,8 @@
 import { COUNTRIES } from "@utils/countries"
 
-export const countryCodeOptions: Option[] = COUNTRIES.map(({ name, code }) => ({
+export const countryCodeOptions: Option[] = COUNTRIES.map(({ name, ioc }) => ({
   label: name,
-  value: code,
+  value: ioc,
 }));
 
 export const userGenderOptions: Option[] = [

@@ -6,25 +6,7 @@ import { DISCIPLINE_DATA, MAP_DISCIPLINE_ENUM_TO_NAME } from '@utils/consts';
 import { ContestRecord } from '@lib/relational-types';
 import { AgeCategory, Gender } from '@ui/Badge';
 
-export type ContestJudge = {
-  id?: string;
-  name: string;
-  isPending: boolean;
-};
-
-export type ContestResult = {
-  rank: number;
-  id?: string;
-  name: string;
-  isaPoints: number;
-  isPending: boolean;
-};
-
-export type ContestTabData = ContestRecord & {
-  results: ContestResult[];
-};
-
-export const ContestTabGroup = ({ contests, ...tabsProps }: Omit<TabsProps, "tabs"> & { contests: ContestTabData[]; }) => {
+export const ContestTabGroup = ({ contests, ...tabsProps }: Omit<TabsProps, "tabs"> & { contests: ContestRecord[]; }) => {
   return (
     <Tabs
       aria-label="Contests"

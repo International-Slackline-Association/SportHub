@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { EventDetailsCard } from '@ui/EventDetailsCard';
 import { getEvent } from '../submit/actions';
 import { isPublishedEventStatus } from '@lib/event-contest-service';
-import ContestDetails, { ContestTabData } from './components/ContestDetails';
+import ContestDetails from './components/ContestDetails';
 import { auth } from '@lib/auth';
 import { getFullUserProfile } from '../../dashboard/actions';
-import { ContestJudge } from '@lib/relational-types';
+import { ContestJudge, ContestRecord } from '@lib/relational-types';
 import { roleHasPermission } from 'src/types/rbac';
 
 interface EventPageProps {
@@ -25,6 +25,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
 
   const { success, event } = await getEvent(decodedEventId);
   if (success && event) {
+    console.log("NEW EVENT");
     // Unpublished events are visible only to their organizer and admins
     const isOrganizer = !!session?.user?.id && event.createdBy === session.user.id;
     if (!isPublishedEventStatus(event.status) && !isAdmin && !isOrganizer) {
@@ -59,7 +60,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     };
 
     // Process contests into clean tab data on the server.
-    const contestTabs: ContestTabData[] = eventContests.map(contest => {
+    const contestTabs: ContestRecord[] = eventContests.map(contest => {
       const judges = ((contest.judges || []).map(
         (j: ContestJudge) => {
           const pendingUser = j.pendingUser;
@@ -86,6 +87,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
               : (r.name as string) || (r.id as string) || '—',
             isaPoints: Number(r.isaPoints ?? 0),
             isPending: Boolean(pending),
+            country: r.country,
           };
         });
 
@@ -135,6 +137,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const oldEvent = contests.find(c => c.eventId === decodedEventId);
 
   if (oldEvent) {
+    console.log("OLD EVENT");
     const sortedParticipants = [...oldEvent.athletes].sort((a, b) => {
       const placeA = parseInt(a.place) || 999;
       const placeB = parseInt(b.place) || 999;

@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { Form, Formik, type FormikHelpers } from 'formik';
 import { updateProfile } from '../actions';
-import { COUNTRIES, getCountryByName } from '@utils/countries';
-import { CircleFlag } from 'react-circle-flags';
+import { COUNTRIES, getCountry } from '@utils/countries';
+import { FlagIcon } from '@ui/CountryFlag/FlagIcon';
 import { FormikTextField, LinkFieldArray } from '@ui/Form';
 import { Button } from '@slacklineinternational/onsight/react';
 
@@ -19,7 +19,7 @@ function CountryDropdown({ value, onChange, disabled }: CountryDropdownProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const selectedCountry = COUNTRIES.find(c => c.code === value);
+  const selectedCountry = getCountry(value);
   const filteredCountries = COUNTRIES.filter(country =>
     country.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -47,7 +47,7 @@ function CountryDropdown({ value, onChange, disabled }: CountryDropdownProps) {
         <div className="flex items-center gap-2">
           {selectedCountry ? (
             <>
-              <CircleFlag countryCode={selectedCountry.code} height={22} width={22} />
+              <FlagIcon country={selectedCountry.ioc} height={22} width={22} />
               <span className="text-sm">{selectedCountry.name}</span>
             </>
           ) : (
@@ -88,15 +88,15 @@ function CountryDropdown({ value, onChange, disabled }: CountryDropdownProps) {
                 key={country.code}
                 type="button"
                 onClick={() => {
-                  onChange(country.code);
+                  onChange(country.ioc);
                   setIsOpen(false);
                   setSearchTerm('');
                 }}
                 className={`w-full px-3 py-2 text-left text-sm hover:bg-muted flex items-center gap-2 ${
-                  country.code === value ? 'bg-status-info-bg' : ''
+                  country.ioc === value ? 'bg-status-info-bg' : ''
                 }`}
               >
-                <CircleFlag countryCode={country.code} height={22} width={22} />
+                <FlagIcon country={country.ioc} height={22} width={22} />
                 <span>{country.name}</span>
               </button>
             ))}
@@ -141,15 +141,13 @@ export default function ProfileEditForm({
   onSuccess,
 }: ProfileEditFormProps) {
   // Find country code from name if provided
-  const initialCountry = initialData.country
-    ? getCountryByName(initialData.country)
-    : undefined;
+  const initialCountry = initialData.country ? getCountry(initialData.country) : undefined;
 
   const initialValues: ProfileEditFormValues = {
     name: initialData.name || '',
     surname: initialData.surname || '',
     email: initialData.email || '',
-    countryCode: initialCountry?.code || '',
+    countryCode: initialCountry?.ioc || '',
     city: initialData.city || '',
     birthdate: initialData.birthdate || '',
     gender: initialData.gender || '',
@@ -165,14 +163,14 @@ export default function ProfileEditForm({
     setError(null);
 
     try {
-      const selectedCountry = COUNTRIES.find(c => c.code === values.countryCode);
+      const selectedCountry = getCountry(values.countryCode);
       const cleanedLinks = values.links.map((link) => link.trim()).filter(Boolean);
 
       const result = await updateProfile(userId, {
         name: values.name.trim(),
         surname: values.surname?.trim() || undefined,
         email: values.email.trim(),
-        country: selectedCountry?.name || undefined,
+        country: selectedCountry?.ioc || undefined,
         city: values.city?.trim() || undefined,
         birthdate: values.birthdate || undefined,
         gender: values.gender || undefined,
