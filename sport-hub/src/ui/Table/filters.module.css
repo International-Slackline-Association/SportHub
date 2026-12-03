@@ -35,18 +35,6 @@
   gap: var(--isa-space-2);
 }
 
-.trigger {
-  padding-right: var(--isa-space-10);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.menu :global(.isa-check) {
-  min-height: 0;
-  padding-block: var(--isa-space-2);
-}
-
 @media (min-width: 40rem) {
   .withUpcoming {
     margin-bottom: 2.75rem;
