@@ -27,13 +27,15 @@ export const ContestTabGroup = ({ contests, ...tabsProps }: Omit<TabsProps, "tab
           id: String(idx),
           label: (
             <div className="flex flex-col gap-1 p-2">
+              <ContestSize value={contestSize as ContestType} />
               <div className="flex flex-row items-center gap-2">
                 {Icon && <Icon height={24} width={24} />}
                 {disciplineName}
               </div>
-              <Gender value={(gender || "") as ContestGender} />
-              <AgeCategory variant={(ageCategory || "") as AgeCategory} />
-              <ContestSize value={contestSize as ContestType} />
+              <div className="flex flex-row items-center gap-2">
+                <Gender value={(gender || "") as ContestGender} />
+                <AgeCategory variant={(ageCategory || "") as AgeCategory} />
+              </div>
             </div>
           ),
         };
