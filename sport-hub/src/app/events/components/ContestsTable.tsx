@@ -8,15 +8,13 @@ import { ContestData } from "@lib/data-services";
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { DISCIPLINE_DATA, MAP_CONTEST_GENDER_ENUM_TO_NAME } from '@utils/consts';
-import { CircleFlag } from 'react-circle-flags';
-import { COUNTRIES, getIocCode, getIso2FromIoc } from '@utils/countries';
 import { dateFilterFn } from '@ui/Table/TableFilterFields';
 import filterStyles from '@ui/Table/filters.module.css';
 import { useClientMediaQuery } from '@utils/useClientMediaQuery';
 import { CountryFlag } from '@ui/CountryFlag';
 import { formatDateRange } from '@utils/dates';
 import { kebabCaseToTitleCase } from '@utils/strings';
-import { ContestSize, Gender } from '@ui/Badge';
+import { ContestSize, Country, Gender } from '@ui/Badge';
 
 const normalizeGroupField = (value: string | null | undefined) =>
   String(value ?? '')
@@ -57,23 +55,6 @@ const getRowClassName = ({ row, allRows, globalIndex }: RowClassContext<ContestD
   const isGroupEnd = nextKey !== currentKey;
   if (isGroupEnd) return undefined;
   return styles.groupedContestRow;
-};
-
-const CountryFlagWithName = ({ iocCode, defaultValue="N/A" }: { iocCode: string, defaultValue?: string }) => {
-  if (iocCode === 'N/A' || !iocCode) {
-    return <span className="text-muted">{defaultValue}</span>;
-  }
-
-  const iso2 = getIso2FromIoc(iocCode);
-  const country = COUNTRIES.find(c => c.code === iso2);
-  const countryName = country?.name ?? iocCode;
-
-  return (
-    <div className="flex items-center gap-2" title={countryName}>
-      <CircleFlag countryCode={iso2} height={22} width={22} />
-      <span className="text-sm text-default">{countryName}</span>
-    </div>
-  );
 };
 
 const columnHelper = createColumnHelper<ContestData>();
@@ -154,12 +135,12 @@ const columns = [
     },
     size: 120,
   }),
-  columnHelper.accessor((row: ContestData) => getIocCode(row.country), {
+  columnHelper.accessor('country', {
     id: "country",
     enableColumnFilter: true,
     header: "Country",
     cell: info => (
-      <CountryFlagWithName iocCode={info.getValue()} />
+      <Country countryCode={info.getValue()} />
     ),
     meta: { filterVariant: 'country' },
     size: 120,

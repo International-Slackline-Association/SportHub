@@ -1,7 +1,6 @@
 import { MAP_DISCIPLINE_ENUM_TO_NAME } from "@utils/consts";
-import { ContestTabData } from "./ContestTabGroup";
 import { AgeCategory, ContestSize, Discipline, Gender } from "@ui/Badge";
-import { ContestJudge, EventOrganizer } from "@lib/relational-types";
+import { ContestJudge, ContestRecord, EventOrganizer } from "@lib/relational-types";
 import Link from "next/link";
 import { LabelValuePair } from "@ui/LabelValuePair";
 
@@ -28,7 +27,7 @@ const NameLink = (user: (ContestJudge | EventOrganizer) & { isPending?: boolean;
   return name;
 };
 
-export const ContestAbout = ({ contest }: { contest: ContestTabData }) => {
+export const ContestAbout = ({ contest }: { contest: ContestRecord }) => {
   const {
     ageCategory,
     contestSize,

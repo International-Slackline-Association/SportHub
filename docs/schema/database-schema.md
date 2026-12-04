@@ -6,7 +6,7 @@ SportHub uses a **hierarchical sort key pattern** with AWS DynamoDB, optimized f
 
 ## Design Principles
 
-1. **Hierarchical Sort Keys** - Composite sort keys enable efficient filtering (e.g., `Ranking:1:2024:12:1:0`)
+1. **Hierarchical Sort Keys** - Composite sort keys enable efficient filtering (e.g., `Participation:1234v6`)
 2. **Embedded Data** - Denormalize frequently accessed data to eliminate N+1 queries
 3. **GSI for Rankings** - Global Secondary Indexes for leaderboard queries
 4. **Reference DB Pattern** - Separate user identity from application data
@@ -97,83 +97,7 @@ The Users table uses `sortKey` to distinguish between three record types:
 }
 ```
 
-#### 2. Ranking Record (sortKey = "Ranking:{type}:{year}:{discipline}:{gender}:{ageCategory}")
-
-**Purpose**: Individual ranking entry for specific category
-
-**Sort Key Format**:
-- `type`: "1" (top score) or "2" (point score)
-- `year`: "2024", "2023", or "0" (all-time)
-- `discipline`: Numeric enum (see Discipline Enums below)
-- `gender`: "0" (all), "1" (men), "2" (women), "3" (other)
-- `ageCategory`: "0" (all), "1" (youth), "2" (senior)
-
-**Discipline Enums**:
-| Value | Name |
-|-------|------|
-| 0 | Overall |
-| 1 | Trickline |
-| 2 | Trickline Aerial |
-| 3 | Trickline Jib & Static |
-| 4 | Trickline Transfer |
-| 5 | Freestyle Highline |
-| 6 | Speed |
-| 7 | Speedline Short |
-| 8 | Speedline Highline |
-| 9 | Endurance |
-| 10 | Blind |
-| 11 | Rigging |
-| 12 | Freestyle |
-| 13 | Walking |
-
-**Contest Type Enums**: 0=World Championship, 1=World Cup, 2=Masters, 3=Grand Slam, 4=Open, 5=Challenge
-
-**Fields**:
-```typescript
-{
-  // Primary Keys
-  userId: string                    // "SportHubID:12345"
-  sortKey: string                   // "Ranking:1:2024:12:1:0"
-
-  // Fields from sortKey (denormalized for easy access)
-  rankingType: string               // "1" or "2"
-  year: string                      // "2024" or "0"
-  discipline: string                // "5", "8", etc. (for discipline-rankings-index GSI)
-  gender: string                    // "0", "1", "2"
-  ageCategory: string               // "0", "1", etc.
-
-  // Ranking Data
-  points: string                    // Points/prize as string (e.g., "585", "$ 1000")
-  gsiSortKey: string                // For discipline-rankings-index GSI: padded points + userId
-
-  // Metadata
-  lastUpdatedAt?: number
-}
-```
-
-**Example**:
-```json
-{
-  "userId": "SportHubID:12345",
-  "sortKey": "Ranking:1:2024:12:1:0",
-  "rankingType": "1",
-  "year": "2024",
-  "discipline": "12",
-  "gender": "1",
-  "ageCategory": "0",
-  "points": "1250",
-  "gsiSortKey": "0000001250#SportHubID:12345",
-  "lastUpdatedAt": 1705320000
-}
-```
-
-**GSI Sort Key Format**:
-The `gsiSortKey` enables ranking queries sorted by points:
-- Format: `{10-digit padded points}#{userId}`
-- Example: `"0000001250#SportHubID:12345"`
-- Enables efficient descending sort (highest points first)
-
-#### 3. Participation Record (sortKey = "Participation:{contestId}")
+#### 2. Participation Record (sortKey = "Participation:{contestId}")
 
 **Purpose**: Record of athlete's participation in a specific contest
 
@@ -381,6 +305,26 @@ The `gsiSortKey` enables ranking queries sorted by points:
 }
 ```
 
+**Discipline Enums**:
+| Value | Name |
+|-------|------|
+| 0 | Overall |
+| 1 | Trickline |
+| 2 | Trickline Aerial |
+| 3 | Trickline Jib & Static |
+| 4 | Trickline Transfer |
+| 5 | Freestyle Highline |
+| 6 | Speed |
+| 7 | Speedline Short |
+| 8 | Speedline Highline |
+| 9 | Endurance |
+| 10 | Blind |
+| 11 | Rigging |
+| 12 | Freestyle |
+| 13 | Walking |
+
+**Contest Type Enums**: 0=World Championship, 1=World Cup, 2=Masters, 3=Grand Slam, 4=Open, 5=Challenge
+
 ## Records Table
 
 World records, world firsts, their categories, an audit log per entry and the import review list.
@@ -493,38 +437,6 @@ The athlete profile also gets a pointer item in the users table: `userId` + `sor
 1. **Get user profile** (~10ms)
    ```typescript
    GetItem({ userId: "SportHubID:12345", sortKey: "Profile" })
-   ```
-
-2. **Get all user rankings** (~30ms)
-   ```typescript
-   Query({
-     KeyConditionExpression: "userId = :id AND begins_with(sortKey, :prefix)",
-     ExpressionAttributeValues: {
-       ":id": "SportHubID:12345",
-       ":prefix": "Ranking:"
-     }
-   })
-   ```
-
-3. **Get filtered rankings** (~20ms)
-   ```typescript
-   Query({
-     KeyConditionExpression: "userId = :id AND begins_with(sortKey, :prefix)",
-     ExpressionAttributeValues: {
-       ":id": "SportHubID:12345",
-       ":prefix": "Ranking:1:2024:"  // Prize money rankings for 2024
-     }
-   })
-   ```
-
-4. **Get discipline leaderboard** (~50ms)
-   ```typescript
-   Query({
-     IndexName: "discipline-rankings-index",
-     KeyConditionExpression: "discipline = :discipline",
-     ExpressionAttributeValues: { ":discipline": "12" },
-     ScanIndexForward: false
-   })
    ```
 
 ## Performance Considerations

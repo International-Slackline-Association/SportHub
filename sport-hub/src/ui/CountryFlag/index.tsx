@@ -1,39 +1,13 @@
-"use client";
+'use client';
 
-import { CircleFlag } from 'react-circle-flags';
-import { COUNTRIES, getIocCode, getIso2FromIoc } from '@utils/countries';
+import { countryDisplayName } from '@utils/countries';
+import { FlagIcon } from './FlagIcon';
 
-/**
- * Resolve any country string (full name, IOC code, or ISO2 code) to an ISO2 code.
- */
-export function resolveIso2(countryStr: string): string | null {
-  if (!countryStr) return null;
-
-  // Full name match  e.g. "France"
-  const byName = COUNTRIES.find(c => c.name.toLowerCase() === countryStr.toLowerCase());
-  if (byName) return byName.code;
-
-  // IOC code  e.g. "FRA"
-  const fromIoc = getIso2FromIoc(countryStr);
-  if (fromIoc && fromIoc !== countryStr.toLowerCase()) return fromIoc;
-
-  // Direct ISO2  e.g. "fr"
-  const byCode = COUNTRIES.find(c => c.code.toLowerCase() === countryStr.toLowerCase());
-  if (byCode) return byCode.code;
-
-  // Name → IOC → ISO2 fallback
-  const iocCode = getIocCode(countryStr);
-  if (iocCode && iocCode !== 'N/A') {
-    const iso2 = getIso2FromIoc(iocCode);
-    if (iso2) return iso2;
-  }
-
-  return null;
-}
+export { FlagIcon } from './FlagIcon';
+export { countryIso2ForFlag } from '@utils/countries';
 
 /**
- * Displays a circle flag + country name.
- * Accepts any country string format: full name, IOC code, or ISO2 code.
+ * Circle flag plus optional country name. Accepts IOC (preferred), ISO-2, or name.
  */
 export const CountryFlag = ({
   country,
@@ -48,23 +22,17 @@ export const CountryFlag = ({
 }) => {
   if (!country) return <span className="text-muted">{defaultValue}</span>;
 
-  const iso2 = resolveIso2(country);
-  if (!iso2) return <span className="text-sm text-default">{country}</span>;
-
-  const countryName = COUNTRIES.find(c => c.code === iso2)?.name ?? country;
+  const countryName = countryDisplayName(country);
 
   return (
     <div className="flex items-center gap-2" title={countryName}>
-      <CircleFlag countryCode={iso2} height={size} width={size} />
+      <FlagIcon country={country} height={size} width={size} title={countryName} />
       {!iconOnly && <span className="text-sm text-default">{countryName}</span>}
     </div>
   );
 };
 
-/**
- * Displays a circle flag + IOC code label.
- * Accepts an IOC code directly (e.g. "FRA"). Used in rankings.
- */
+/** Flag plus raw IOC label (rankings country column). */
 export const CountryFlagFromIoc = ({
   iocCode,
   defaultValue = 'N/A',
@@ -76,11 +44,9 @@ export const CountryFlagFromIoc = ({
     return <span className="text-muted">{defaultValue}</span>;
   }
 
-  const iso2 = getIso2FromIoc(iocCode);
-
   return (
     <div className="flex items-center gap-2" title={iocCode}>
-      <CircleFlag countryCode={iso2} height={22} width={22} />
+      <FlagIcon country={iocCode} height={22} width={22} title={iocCode} />
       <span className="text-sm text-default">{iocCode}</span>
     </div>
   );

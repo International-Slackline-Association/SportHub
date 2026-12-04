@@ -8,6 +8,8 @@ import { Button } from '@slacklineinternational/onsight/react';
 import { FormikFormField } from '@ui/Form';
 import { cn } from '@utils/cn';
 
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png','image/gif','image/bmp'];
+
 export default function FileInputField() {
   const { values, errors, setFieldValue } = useFormikContext<EventSubmissionFormValues>();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -20,8 +22,8 @@ export default function FileInputField() {
     if (!file) return;
 
     // Validate file type
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Please select a valid image file');
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setUploadError('Image file must use extension jpeg, jpg, png, gif, or bmp');
       return;
     }
 
@@ -31,7 +33,7 @@ export default function FileInputField() {
       setUploadError('Image size must be less than 5MB');
       return;
     }
-
+    
     setUploadError(null);
 
     // Create preview URL

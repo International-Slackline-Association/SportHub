@@ -460,6 +460,7 @@ export async function getContestsData(): Promise<ContestData[]> {
             surname: '',
             place: String(r.rank ?? ''),
             points: Number(r.isaPoints ?? 0),
+            country: String(r.country ?? ''),
           }));
         const meta = event as unknown as Record<string, unknown>;
         return {
@@ -494,7 +495,7 @@ export async function getContestsData(): Promise<ContestData[]> {
             name: p.name || '',
             surname: p.surname || '',
             place: p.place || '',
-            points: isNaN(points) ? 0 : points
+            points: isNaN(points) ? 0 : points,
           };
         })
         .sort((a, b) => parseInt(a.place) - parseInt(b.place));

@@ -3,9 +3,7 @@ import { ContestData } from "@lib/data-services";
 import Image from 'next/image';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { Discipline } from '@ui/Badge';
-import { CircleFlag } from 'react-circle-flags';
-import { cn } from '@utils/cn';
-import { getCountryByCode } from '@utils/countries';
+import { CountryFlag } from '@ui/CountryFlag';
 import { StackedMediaCard } from '@ui/StackedMediaCard';
 import sectionStyles from '@ui/featuredSections.module.css';
 import { Button } from '@slacklineinternational/onsight/react';
@@ -40,14 +38,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
       <div className="stack gap-2 items-center">
         <h3>{name}</h3>
         {country && (
-          <div className={cn("cluster", "gap-2")}>
-            <CircleFlag
-              countryCode={country.toLowerCase()}
-              height={16}
-              width={16}
-            />
-            <span>{getCountryByCode(country)?.name}</span>
-          </div>
+          <CountryFlag country={country} size={16} />
         )}
         <Discipline variant={discipline} key={discipline} />
         <Button

@@ -7,7 +7,6 @@ import Table from '@ui/Table';
 import { ageCategoryFilterFn } from '@ui/Table/TableFilterFields';
 import { useClientMediaQuery } from '@utils/useClientMediaQuery';
 import Link from 'next/link';
-import { getIocCode } from '@utils/countries';
 import { useQuery } from '@tanstack/react-query';
 import { CountryFlag } from '@ui/CountryFlag';
 import { DisciplineDropdown, RankingsGenderDropdown } from '@ui/Form';
@@ -94,7 +93,7 @@ const columns = [
       <Gender value={info.getValue()} />
     ),
   }),
-  columnHelper.accessor((row: AthleteRanking) => getIocCode(row.country), {
+  columnHelper.accessor('country', {
     id: 'country',
     enableColumnFilter: true,
     enableSorting: false,

@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import ProfileEditForm from './ProfileEditForm';
-import { getCountryByName } from '@utils/countries';
-import { CircleFlag } from 'react-circle-flags';
+import { getCountry } from '@utils/countries';
+import { FlagIcon } from '@ui/CountryFlag/FlagIcon';
 import { rolesLabel, type Role } from 'src/types/rbac';
 import { Button } from '@slacklineinternational/onsight/react';
 
@@ -38,7 +38,7 @@ export default function ProfileSection({
   const [showSuccess, setShowSuccess] = useState(false);
 
   // Get country code for flag display
-  const countryData = country ? getCountryByName(country) : undefined;
+  const countryData = country ? getCountry(country) : undefined;
 
   const linkEntries = links?.filter(Boolean) || [];
 
@@ -83,7 +83,7 @@ export default function ProfileSection({
             <dd className="mt-1 text-sm text-default">
               {countryData ? (
                 <div className="flex items-center gap-2">
-                  <CircleFlag countryCode={countryData.code} height={22} width={22} />
+                  <FlagIcon country={countryData.ioc} height={22} width={22} />
                   <span>{countryData.name}</span>
                 </div>
               ) : (

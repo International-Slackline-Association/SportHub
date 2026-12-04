@@ -32,7 +32,7 @@ import {
   standingTitle,
   type RecordStanding,
 } from './records-logic';
-import { getCountryByCode } from '@utils/countries';
+import { countryDisplayName } from '@utils/countries';
 import { getAthleteProfilesBatch } from './user-query-service';
 
 export type EntryKind = 'record' | 'first';
@@ -551,7 +551,7 @@ const toDisplayAthletes = (entry: WorldRecordOrFirstTableItem, profileCountries:
   }));
 
 /** Claims store ISO codes, imported rows country names. */
-const countryName = (country?: string) => (country && getCountryByCode(country)?.name) || country;
+const countryName = (country?: string) => countryDisplayName(country);
 
 /** Public lists show links only; uploaded files stay in the ISA's evidence folder. */
 const links = (entry: WorldRecordOrFirstTableItem) => entry.evidence.filter(e => e.type === 'link').map(e => e.url).filter(Boolean);
