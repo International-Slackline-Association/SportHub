@@ -42,7 +42,7 @@ function guard(req: NextAuthRequest): NextResponse {
   // Check authentication
   if (matchedRoute.requireAuth && !isLoggedIn) {
     const signInUrl = new URL('/auth/signin', req.url)
-    signInUrl.searchParams.set('callbackUrl', pathname)
+    signInUrl.searchParams.set('callbackUrl', pathname + req.nextUrl.search)
     signInUrl.searchParams.set('error', 'SessionRequired')
     return NextResponse.redirect(signInUrl)
   }
