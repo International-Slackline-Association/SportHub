@@ -36,6 +36,7 @@ export default function AthletePicker({ index, onRemove }: { index: number; onRe
         </div>
       )}
 
+      {!athlete.userId && !athlete.pendingUser && (
         <UserAutocomplete
           formKey={key}
           label="SportHub profile"
