@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   title: 'SportHub - Records & Firsts',
 }
 
+const CLAIM_PATH = '/world_records/claim';
+const SIGN_IN_TO_CLAIM_PATH = `/auth/signin?callbackUrl=${encodeURIComponent(CLAIM_PATH)}`;
+
 export default async function Page() {
   const [worldRecords, worldFirsts, session] = await Promise.all([
     getWorldRecords(),
@@ -20,13 +23,21 @@ export default async function Page() {
 
   return (
     <PageLayout title="Records & Firsts" heroImage={randomS3Image('WORLD_RECORDS')}>
-      {/* Claiming needs an account */}
-      {session?.user && (
-        <section className="flex gap-3 flex-wrap items-center">
-          <Button as={Link} href="/world_records/claim" variant="primary">Claim World Record or World First</Button>
-          <Button as={Link} href="/world_records/my-claims" variant="secondary">My Claims</Button>
-        </section>
-      )}
+      {/* Claiming needs an account: signed-out visitors see the same button,
+          which takes them to sign in (or sign up) and then on to the claim form. */}
+      <section className="flex gap-3 flex-wrap items-center">
+        {session?.user ? (
+          <>
+            <Button as={Link} href={CLAIM_PATH} variant="primary">Claim World Record or World First</Button>
+            <Button as={Link} href="/world_records/my-claims" variant="secondary">My Claims</Button>
+          </>
+        ) : (
+          <>
+            <Button as={Link} href={SIGN_IN_TO_CLAIM_PATH} variant="primary">Claim World Record or World First</Button>
+            <span className="text-sm text-muted">Sign in or create an account to submit a claim.</span>
+          </>
+        )}
+      </section>
       <section>
         <WorldRecordsPageContent worldRecords={worldRecords} worldFirsts={worldFirsts} />
       </section>
