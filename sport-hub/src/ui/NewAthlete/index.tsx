@@ -68,7 +68,7 @@ export default function NewAthlete({ formKey, typedName, personLabel = 'athlete'
       )}
     >
       <div className="stack gap-3">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted">
           Their SportHub profile is created when an admin approves. They get an email at this address.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -79,7 +79,7 @@ export default function NewAthlete({ formKey, typedName, personLabel = 'athlete'
           <FormikSelectField id={`${key}.country`} name={`${key}.country`} label="Country" options={countryCodeOptions} />
         </div>
         {showErrors && !isComplete && (
-          <p className="text-sm text-red-600">Please fill in first name, last name, a valid email and gender.</p>
+          <p className="text-sm text-danger">Please fill in first name, last name, a valid email and gender.</p>
         )}
       </div>
     </Dialog>
@@ -88,13 +88,13 @@ export default function NewAthlete({ formKey, typedName, personLabel = 'athlete'
   if (pendingUser && !isOpen) {
     return (
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+        <span className="text-xs font-medium text-status-warning-fg bg-status-warning-bg border border-strong px-2 py-0.5 rounded">
           New {personLabel}: {pendingUser.name} {pendingUser.surname}
         </span>
-        {!isComplete && <span className="text-xs text-red-600">Details missing</span>}
-        {hint && <span className="text-xs text-gray-500">{hint}</span>}
-        <button type="button" className="text-xs text-gray-500 underline hover:text-gray-700" onClick={open}>Edit</button>
-        <button type="button" className="text-xs text-red-600 underline hover:text-red-700" onClick={remove}>Remove</button>
+        {!isComplete && <span className="text-xs text-danger">Details missing</span>}
+        {hint && <span className="text-xs text-muted">{hint}</span>}
+        <button type="button" className="text-xs text-muted underline hover:text-default" onClick={open}>Edit</button>
+        <button type="button" className="text-xs text-danger underline hover:text-danger" onClick={remove}>Remove</button>
       </div>
     );
   }

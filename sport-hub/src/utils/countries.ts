@@ -3,7 +3,7 @@
  * Used for country selection and flag display
  */
 export interface Country {
-  code: string;  // ISO 3166-1 alpha-2 code (lowercase for react-circle-flags)
+  code: string;  // ISO 3166-1 alpha-2 (lowercase), for @sankyu/react-circle-flags DynamicFlag
   name: string;
   ioc: string;  // IOC 3-letter code (for sports context)
 }
@@ -206,10 +206,24 @@ export const COUNTRIES: Country[] = [
 ];
 
 /**
- * Get country by code
+ * Resolve a stored country value (IOC, ISO-2, or full name) to a catalog entry.
+ * New data should be stored as IOC codes (e.g. FRA, USA).
  */
+export function getCountry(value: string): Country | undefined {
+  if (!value?.trim()) return undefined;
+  const trimmed = value.trim();
+  const lower = trimmed.toLowerCase();
+  const byIso2 = COUNTRIES.find((c) => c.code === lower);
+  if (byIso2) return byIso2;
+  const upper = trimmed.toUpperCase();
+  const byIoc = COUNTRIES.find((c) => c.ioc === upper);
+  if (byIoc) return byIoc;
+  return COUNTRIES.find((c) => c.name.toLowerCase() === lower);
+}
+
+/** @deprecated Prefer getCountry — accepts IOC, ISO-2, or country name. */
 export function getCountryByCode(code: string): Country | undefined {
-  return COUNTRIES.find(c => c.code.toLowerCase() === code.toLowerCase());
+  return getCountry(code);
 }
 
 /**
@@ -217,6 +231,31 @@ export function getCountryByCode(code: string): Country | undefined {
  */
 export function getCountryByName(name: string): Country | undefined {
   return COUNTRIES.find(c => c.name.toLowerCase() === name.toLowerCase());
+}
+
+/** Display name for a stored country value (IOC preferred in storage). Unknown codes fall back to the raw value. */
+export function countryDisplayName(value?: string): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed.toUpperCase() === 'N/A') return undefined;
+  return getCountry(trimmed)?.name ?? trimmed;
+}
+
+/** Normalize ISO-2, IOC, or country name to IOC for persistence. */
+export function normalizeCountryToIoc(value: string): string | undefined {
+  return getCountry(value)?.ioc;
+}
+
+/** ISO-2 lowercase for @sankyu/react-circle-flags `DynamicFlag` `code` (from IOC / ISO-2 / name). */
+export function countryIso2ForFlag(value: string): string | null {
+  if (!value?.trim()) return null;
+  return getCountry(value)?.code ?? null;
+}
+
+/** True when value is already a known IOC code in our catalog. */
+export function isIocCountry(value: string): boolean {
+  const ioc = value?.trim().toUpperCase();
+  if (!ioc) return false;
+  return COUNTRIES.some((c) => c.ioc === ioc);
 }
 
 /**
@@ -270,7 +309,7 @@ export const IOC_TO_ISO2: Record<string, string> = Object.fromEntries(
   Object.entries(ISO2_TO_IOC).map(([iso2, ioc]) => [ioc, iso2])
 );
 
-/** Convert ISO-2 code (any case) to IOC 3-letter code */
+/** Convert ISO-2 code (any case) to IOC 3-letter code. Prefer normalizeCountryToIoc at persistence boundaries. */
 export function getIocCode(iso2: string): string {
   return ISO2_TO_IOC[iso2.toLowerCase()] ?? iso2.toUpperCase();
 }

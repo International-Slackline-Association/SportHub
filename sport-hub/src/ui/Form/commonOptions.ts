@@ -1,8 +1,8 @@
 import { COUNTRIES } from "@utils/countries"
 
-export const countryCodeOptions: Option[] = COUNTRIES.map(({ name, code }) => ({
+export const countryCodeOptions: Option[] = COUNTRIES.map(({ name, ioc }) => ({
   label: name,
-  value: code,
+  value: ioc,
 }));
 
 export const userGenderOptions: Option[] = [
@@ -35,6 +35,7 @@ export const judgingSystemOptions: Option[] = [
   { value: "LAAX_SYSTEM", label: "Laax System" },
   { value: "TRANSALP_SPEEDLINE_SYSTEM", label: "Transalp Speedline System" },
   { value: "RIGGING_MASTERS", label: "Rigging Masters" },
+  { value: "TJS_V4", label: "TJS v4.0" },
 ];
 
 export const contestSizeOptions: Option<ContestType>[] = [

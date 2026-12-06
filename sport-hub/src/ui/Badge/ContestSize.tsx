@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { TrophyIcon } from "@ui/Icons";
 import { snakeCaseToTitleCase } from "@utils/strings";
 import { contestSizeOptions } from "@ui/Form/commonOptions";
@@ -24,29 +25,53 @@ const getContestSizeOption = (
 const getContestSizeTrophyCount = (contestSize: ContestType) =>
   contestSizeOptions.findIndex(({ value }) => value === contestSize) + 1;
 
-interface ContestSizeProps {
+
+const CONTEST_SIZE_LOGOS: Partial<Record<ContestType, string>> = {
+  MASTERS: "/static/images/masters_series.svg",
+  WORLD_CUP: "/static/images/world_cup_series.svg",
+  WORLD_CHAMPIONSHIP: "/static/images/world_championship_series.svg",
+};
+
+const CONTEST_SIZE_LOGOS_WIDTH: Partial<Record<ContestType, number>> = {
+  MASTERS: 92,
+  WORLD_CUP: 106,
+  WORLD_CHAMPIONSHIP: 99,
+};
+
+const TROPHY_SIZES = { sm: 12, md: 16, lg: 20 };
+
+interface Props {
   className?: string;
   showIcon?: boolean;
+  showLogo?: boolean;
   singleIcon?: boolean;
   size?: "sm" | "md" | "lg";
   variant?: "normal" | "bold" | "outline";
   value: ContestType | string | undefined;
 }
 
-const TROPHY_SIZES = { sm: 12, md: 16, lg: 20 };
-
 const ContestSize = ({
   className,
   showIcon = true,
+  showLogo = true,
   size = "md",
   singleIcon = false,
   value,
-}: ContestSizeProps) => {
+}: Props) => {
   const contestSizeOption = getContestSizeOption(value);
+  const contestSize = contestSizeOption?.value;
 
-  if (!contestSizeOption) {
+  if (!contestSizeOption || !contestSize) {
     return null;
   }
+
+  const logoUrl = CONTEST_SIZE_LOGOS[contestSize] || "";
+  const logoWidth = CONTEST_SIZE_LOGOS_WIDTH[contestSize];
+  if (showLogo && logoUrl) {
+    return (
+      <Image src={logoUrl} alt={contestSize} width={logoWidth} height={32} />
+    )
+  };
 
   const numTrophies = singleIcon ? 1 : getContestSizeTrophyCount(contestSizeOption.value);
 

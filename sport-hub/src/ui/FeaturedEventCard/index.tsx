@@ -1,13 +1,11 @@
 import Link from 'next/link';
 import { ContestData } from "@lib/data-services";
 import Image from 'next/image';
-import { CardGrid } from '@ui/Card';
+import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { Discipline } from '@ui/Badge';
-import { CircleFlag } from 'react-circle-flags';
-import { cn } from '@utils/cn';
-import { getCountryByCode } from '@utils/countries';
+import { CountryFlag } from '@ui/CountryFlag';
 import { StackedMediaCard } from '@ui/StackedMediaCard';
-import pageStyles from '../../app/page.module.css';
+import sectionStyles from '@ui/featuredSections.module.css';
 import { Button } from '@slacklineinternational/onsight/react';
 import styles from '../../app/components/styles.module.css';
 export interface FeaturedEventCardProps {
@@ -40,14 +38,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
       <div className="stack gap-2 items-center">
         <h3>{name}</h3>
         {country && (
-          <div className={cn("cluster", "gap-2")}>
-            <CircleFlag
-              countryCode={country.toLowerCase()}
-              height={16}
-              width={16}
-            />
-            <span>{getCountryByCode(country)?.name}</span>
-          </div>
+          <CountryFlag country={country} size={16} />
         )}
         <Discipline variant={discipline} key={discipline} />
         <Button
@@ -64,13 +55,13 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
 
 export const FeaturedEventSection = ({ events }: { events: ContestData[] }) => {
   return (
-    <section className={pageStyles.section}>
-      <h2 className={pageStyles.sectionTitle}>Featured Competitions</h2>
-      <CardGrid columns={events.length}>
+    <section className={sectionStyles.section}>
+      <h2 className={sectionStyles.sectionTitle}>Featured Competitions</h2>
+      <FeaturedCardGrid>
         {events.map(event => (
           <FeaturedEventCard key={event.contestId || `${event.eventId}-${event.discipline}-${event.gender}`} event={event} />
         ))}
-      </CardGrid>
+      </FeaturedCardGrid>
     </section>
   );
 };

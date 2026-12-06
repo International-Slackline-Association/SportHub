@@ -31,7 +31,7 @@ export const TABLE_SCHEMAS: TableSchema[] = [
     tableName: 'sporthub-users',
     keySchema: [
       { AttributeName: 'userId', KeyType: 'HASH' },
-      { AttributeName: 'sortKey', KeyType: 'RANGE' }  // Profile, Ranking:*, Participation:*
+      { AttributeName: 'sortKey', KeyType: 'RANGE' }  // Profile, Participation:*
     ],
     attributeDefinitions: [
       { AttributeName: 'userId', AttributeType: 'S' },

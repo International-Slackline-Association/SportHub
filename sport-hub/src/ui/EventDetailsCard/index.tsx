@@ -4,13 +4,13 @@ import { Country, Role } from '@ui/Badge';
 import { LabelValuePair } from '@ui/LabelValuePair';
 import { StackedMediaCard } from '@ui/StackedMediaCard';
 import { ProfileMediaLinks } from '@ui/ProfileMediaLinks';
-import { getCountryByCode } from '@utils/countries';
+import { countryDisplayName } from '@utils/countries';
 import Image from 'next/image';
 import styles from "./styles.module.css";
 import { formatDateRange } from '@utils/dates';
 import Link from 'next/link';
 
-const linkClassName = 'text-blue-600 hover:text-blue-800 hover:underline font-medium';
+const linkClassName = 'text-link hover:text-link-hover hover:underline font-medium';
 
 // Duplicate from YouTubePreviewTextField for server
 export function extractYouTubeId(url: string): string | null {
@@ -83,7 +83,7 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 		verified,
 	} = event;
 
-	const countryName = getCountryByCode(country?.toLowerCase() || "")?.name;
+	const countryName = countryDisplayName(country);
   const youtubeId = extractYouTubeId(thumbnailUrl || '');
 	const dateRange = formatDateRange(new Date(startDate), new Date(endDate));
 

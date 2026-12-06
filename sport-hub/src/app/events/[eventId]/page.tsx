@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { EventDetailsCard } from '@ui/EventDetailsCard';
 import { getEvent } from '../submit/actions';
 import { isPublishedEventStatus } from '@lib/event-contest-service';
-import ContestDetails, { ContestTabData } from './components/ContestDetails';
+import ContestDetails from './components/ContestDetails';
 import { auth } from '@lib/auth';
 import { getFullUserProfile } from '../../dashboard/actions';
-import { ContestJudge } from '@lib/relational-types';
+import { ContestJudge, ContestRecord } from '@lib/relational-types';
 import { roleHasPermission } from 'src/types/rbac';
 
 interface EventPageProps {
@@ -25,6 +25,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
 
   const { success, event } = await getEvent(decodedEventId);
   if (success && event) {
+    console.log("NEW EVENT");
     // Unpublished events are visible only to their organizer and admins
     const isOrganizer = !!session?.user?.id && event.createdBy === session.user.id;
     if (!isPublishedEventStatus(event.status) && !isAdmin && !isOrganizer) {
@@ -59,7 +60,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     };
 
     // Process contests into clean tab data on the server.
-    const contestTabs: ContestTabData[] = eventContests.map(contest => {
+    const contestTabs: ContestRecord[] = eventContests.map(contest => {
       const judges = ((contest.judges || []).map(
         (j: ContestJudge) => {
           const pendingUser = j.pendingUser;
@@ -86,6 +87,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
               : (r.name as string) || (r.id as string) || '—',
             isaPoints: Number(r.isaPoints ?? 0),
             isPending: Boolean(pending),
+            country: r.country,
           };
         });
 
@@ -108,11 +110,11 @@ export default async function EventPage({ params, searchParams }: EventPageProps
         <div className="space-y-6">
           <EventDetailsCard event={eventLike} />
           {organizerId && (
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted">
               Organized by{' '}
               <Link
                 href={`/athlete/${encodeURIComponent(organizerId)}`}
-                className="text-blue-600 hover:underline font-medium"
+                className="text-link hover:underline font-medium"
               >
                 {organizerName ?? String(event.createdByName ?? organizerId)}
               </Link>
@@ -135,6 +137,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
   const oldEvent = contests.find(c => c.eventId === decodedEventId);
 
   if (oldEvent) {
+    console.log("OLD EVENT");
     const sortedParticipants = [...oldEvent.athletes].sort((a, b) => {
       const placeA = parseInt(a.place) || 999;
       const placeB = parseInt(b.place) || 999;
@@ -148,7 +151,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             <div className="flex justify-end">
               <Link
                 href={`/events/my-events/${eventId}/edit`}
-                className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                className="px-4 py-2 text-sm bg-action-primary-bg text-inverse rounded-lg hover:bg-action-primary-bg-hover font-medium"
               >
                 Edit Event
               </Link>
@@ -160,7 +163,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             endDate: oldEvent.endDate || "",
             gender: String(oldEvent?.gender),
           }} />
-          <div className="bg-white p-6 rounded-lg shadow-md">
+          <div className="bg-default p-6 rounded-lg shadow-md">
             <h2 className="text-2xl font-bold mb-4">Results</h2>
             {sortedParticipants.length > 0 ? (
               <div className="overflow-x-auto">
@@ -174,12 +177,12 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                   </thead>
                   <tbody>
                     {sortedParticipants.map((participant, index) => (
-                      <tr key={index} className="border-b hover:bg-gray-50">
+                      <tr key={index} className="border-b hover:bg-subtle">
                         <td className="p-3 font-semibold">{participant.place}</td>
                         <td className="p-3">
                           <Link
                             href={`/athlete/${participant.userId}`}
-                            className="text-blue-600 hover:underline"
+                            className="text-link hover:underline"
                           >
                             {participant.name}
                           </Link>
@@ -195,7 +198,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                 </table>
               </div>
             ) : (
-              <p className="text-gray-500">No results available</p>
+              <p className="text-muted">No results available</p>
             )}
           </div>
         </div>

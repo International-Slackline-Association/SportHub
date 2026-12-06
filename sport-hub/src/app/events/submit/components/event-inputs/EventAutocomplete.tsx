@@ -78,7 +78,7 @@ export default function EventAutocomplete() {
         event: {
           eventName: event.eventName,
           city: event.city ?? '',
-          country: (event.country as string).toLowerCase(),
+          country: event.country as string,
           startDate: event?.startDate,
           endDate: event?.endDate,
           // TODO Backend: Missing columns from EventMetadataRecord - need to add to DynamoDB and data model

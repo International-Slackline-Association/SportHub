@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { submitEventForApproval, withdrawEventFromApproval } from "../../submit/actions";
-import { COUNTRIES } from "@utils/countries";
+import { COUNTRIES, countryDisplayName } from "@utils/countries";
 import { formatDate, formatDateRangeShort } from "@utils/dates";
 import { Badge, Button, EmptyState, Table, type BadgeCategoryColor, type BadgeStatusColor } from '@slacklineinternational/onsight/react';
 import { Discipline } from "@ui/Badge";
@@ -114,7 +114,7 @@ export const MyEventsTable = ({ events }: {events: Record<string, unknown>[]}) =
           header: "Location",
           render: (event) => {
             const countryCode = String(event.country ?? "");
-            const countryName = COUNTRIES.find(c => c.code === countryCode)?.name ?? countryCode;
+            const countryName = countryDisplayName(countryCode);
             return `${event.city}, ${countryName}`;
           },
         },

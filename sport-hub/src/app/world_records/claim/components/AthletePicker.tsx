@@ -20,23 +20,22 @@ export default function AthletePicker({ index, onRemove }: { index: number; onRe
   const clear = () => setFieldValue(key, { name: '' });
 
   return (
-    <div className="border border-gray-200 rounded-lg p-3 stack gap-2">
+    <div className="border border-default rounded-lg p-3 stack gap-2">
       <div className="flex justify-between items-center gap-2">
         <span className="text-sm font-medium">Athlete {index + 1}</span>
         {onRemove && (
-          <button type="button" className="text-xs text-red-600 underline" onClick={onRemove}>Remove</button>
+          <button type="button" className="text-xs text-danger underline" onClick={onRemove}>Remove</button>
         )}
       </div>
 
       {athlete.userId && (
         <div className="flex items-center gap-2 flex-wrap">
-          <a href={`/athlete/${athlete.userId}`} target="_blank" className="text-blue-600 hover:underline text-sm">{athlete.name}</a>
-          <span className="text-xs text-gray-500">SportHub profile</span>
-          <button type="button" className="text-xs text-gray-500 underline" onClick={clear}>Change</button>
+          <a href={`/athlete/${athlete.userId}`} target="_blank" className="text-link hover:underline text-sm">{athlete.name}</a>
+          <span className="text-xs text-muted">SportHub profile</span>
+          <button type="button" className="text-xs text-muted underline" onClick={clear}>Change</button>
         </div>
       )}
 
-      {!athlete.userId && !athlete.pendingUser && (
         <UserAutocomplete
           formKey={key}
           label="SportHub profile"
@@ -52,7 +51,7 @@ export default function AthletePicker({ index, onRemove }: { index: number; onRe
           onRemove={clear}
         />
       )}
-      {showError && <p className="text-sm text-red-600">{error}</p>}
+      {showError && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }
