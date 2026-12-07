@@ -3,7 +3,7 @@
 /* Base Card Styles */
 .card {
   display: flex;
-  background: white;
+  background: var(--isa-color-surface-default);
   border-radius: 8px;
   overflow: hidden;
   transition: transform 0.2s, box-shadow 0.2s;

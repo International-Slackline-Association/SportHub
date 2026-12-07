@@ -1,15 +1,18 @@
 import type { ClaimStatus } from '@lib/relational-types';
 import { CLAIM_STATUS_LABELS } from '../components/claimStatus';
 
-/** Colours match the status badges (claimStatus.tsx). */
-const COLORS: Record<ClaimStatus, { fill: string; stroke: string; text: string }> = {
-  draft: { fill: '#f3f4f6', stroke: '#9ca3af', text: '#374151' },
-  pending: { fill: '#eff6ff', stroke: '#60a5fa', text: '#1d4ed8' },
-  changes_requested: { fill: '#fffbeb', stroke: '#f59e0b', text: '#92400e' },
-  published: { fill: '#f0fdf4', stroke: '#22c55e', text: '#15803d' },
-  rejected: { fill: '#fef2f2', stroke: '#f87171', text: '#b91c1c' },
-  historical: { fill: '#f9fafb', stroke: '#9ca3af', text: '#4b5563' },
+/** Colours follow the status badges (claimStatus.tsx). `dot` and `count` are the number circle. */
+const COLORS: Record<ClaimStatus, { fill: string; stroke: string; text: string; dot: string; count: string }> = {
+  draft: { fill: 'var(--isa-color-surface-muted)', stroke: 'var(--isa-color-border-strong)', text: 'var(--isa-color-text-default)', dot: 'var(--isa-color-text-muted)', count: 'var(--isa-color-surface-default)' },
+  pending: { fill: 'var(--isa-color-status-info-bg)', stroke: 'var(--isa-color-status-info-fg)', text: 'var(--isa-color-text-link)', dot: 'var(--isa-color-status-info-fg)', count: 'var(--isa-color-status-info-bg)' },
+  changes_requested: { fill: 'var(--isa-color-status-warning-bg)', stroke: 'var(--isa-color-status-warning-fg)', text: 'var(--isa-color-status-warning-fg)', dot: 'var(--isa-color-status-warning-fg)', count: 'var(--isa-color-status-warning-bg)' },
+  published: { fill: 'var(--isa-color-status-success-bg)', stroke: 'var(--isa-color-status-success-fg)', text: 'var(--isa-color-text-success)', dot: 'var(--isa-color-status-success-fg)', count: 'var(--isa-color-status-success-bg)' },
+  rejected: { fill: 'var(--isa-color-status-danger-bg)', stroke: 'var(--isa-color-status-danger-fg)', text: 'var(--isa-color-text-danger)', dot: 'var(--isa-color-status-danger-fg)', count: 'var(--isa-color-status-danger-bg)' },
+  historical: { fill: 'var(--isa-color-surface-subtle)', stroke: 'var(--isa-color-border-strong)', text: 'var(--isa-color-text-default)', dot: 'var(--isa-color-text-muted)', count: 'var(--isa-color-surface-default)' },
 };
+
+const ARROW_COLOR = 'var(--isa-color-border-strong)';
+const NOTE_COLOR = 'var(--isa-color-text-muted)';
 
 const W = 160;
 const H = 40;
@@ -36,8 +39,8 @@ const STEPS: { status: ClaimStatus; text: string }[] = [
 function Arrow({ d, label, lx, ly, anchor = 'middle' }: { d: string; label: string; lx: number; ly: number; anchor?: 'start' | 'middle' | 'end' }) {
   return (
     <g>
-      <path d={d} fill="none" stroke="#6b7280" strokeWidth={1.5} markerEnd="url(#claim-arrow)" />
-      <text x={lx} y={ly} textAnchor={anchor} fontSize={13} fill="#4b5563">{label}</text>
+      <path d={d} fill="none" style={{ stroke: ARROW_COLOR }} strokeWidth={1.5} markerEnd="url(#claim-arrow)" />
+      <text x={lx} y={ly} textAnchor={anchor} fontSize={13} style={{ fill: NOTE_COLOR }}>{label}</text>
     </g>
   );
 }
@@ -57,7 +60,7 @@ export default function ClaimWorkflow({ counts }: { counts: Partial<Record<Claim
         <svg viewBox="0 0 930 190" className="w-full max-w-3xl min-w-[560px]" role="img" aria-label="Claim workflow: draft, under review, published, former world record; under review can lead to changes requested, rejected, or back to draft">
           <defs>
             <marker id="claim-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280" />
+              <path d="M 0 0 L 10 5 L 0 10 z" style={{ fill: ARROW_COLOR }} />
             </marker>
           </defs>
 
@@ -67,7 +70,7 @@ export default function ClaimWorkflow({ counts }: { counts: Partial<Record<Claim
           {/* Under review → Published → Historical */}
           <Arrow d={`M ${260 + W} 50 L 508 50`} label="Approved" lx={465} ly={42} />
           <Arrow d={`M ${510 + W} 50 L 758 50`} label="Beaten" lx={715} ly={42} />
-          <text x={715} y={68} textAnchor="middle" fontSize={11} fill="#6b7280">(records only)</text>
+          <text x={715} y={68} textAnchor="middle" fontSize={11} style={{ fill: NOTE_COLOR }}>(records only)</text>
           {/* Under review ⇄ Changes requested */}
           <Arrow d="M 315 70 L 315 138" label="Changes requested" lx={308} ly={109} anchor="end" />
           <Arrow d="M 365 140 L 365 72" label="Resubmit" lx={373} ly={109} anchor="start" />
@@ -83,18 +86,17 @@ export default function ClaimWorkflow({ counts }: { counts: Partial<Record<Claim
               <g key={status}>
                 <rect
                   x={x} y={y} width={W} height={H} rx={8}
-                  fill={color.fill}
-                  stroke={color.stroke}
+                  style={{ fill: color.fill, stroke: color.stroke }}
                   strokeWidth={active ? 3 : 1}
                   opacity={active ? 1 : 0.75}
                 />
-                <text x={x + W / 2} y={y + H / 2 + 5} textAnchor="middle" fontSize={15} fontWeight={active ? 700 : 500} fill={color.text}>
+                <text x={x + W / 2} y={y + H / 2 + 5} textAnchor="middle" fontSize={15} fontWeight={active ? 700 : 500} style={{ fill: color.text }}>
                   {status === 'historical' ? 'Former' : CLAIM_STATUS_LABELS[status]}
                 </text>
                 {active && (
                   <g>
-                    <circle cx={x + W - 4} cy={y + 4} r={12} fill={color.stroke} />
-                    <text x={x + W - 4} y={y + 9} textAnchor="middle" fontSize={13} fontWeight={700} fill="#fff">{count}</text>
+                    <circle cx={x + W - 4} cy={y + 4} r={12} style={{ fill: color.dot }} />
+                    <text x={x + W - 4} y={y + 9} textAnchor="middle" fontSize={13} fontWeight={700} style={{ fill: color.count }}>{count}</text>
                   </g>
                 )}
               </g>

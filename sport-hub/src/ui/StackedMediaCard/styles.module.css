@@ -13,7 +13,7 @@
   /* Remove button styling when used as button */
   &:where(button) {
     border: 1px solid var(--isa-color-border-default);
-    background: white;
+    background: var(--isa-color-surface-default);
     cursor: pointer;
     font-family: inherit;
     font-size: inherit;
