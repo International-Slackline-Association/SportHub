@@ -65,8 +65,8 @@
 .debugInfo {
   margin-top: 24px;
   padding: 16px;
-  background-color: #F8F9FB;
-  border: 1px solid #ECEEF3;
+  background-color: var(--isa-color-surface-subtle);
+  border: 1px solid var(--isa-color-border-default);
   border-radius: 4px;
   font-family: 'Courier New', monospace;
   font-size: 12px;
@@ -75,13 +75,13 @@
 .debugInfo summary {
   cursor: pointer;
   font-weight: 600;
-  color: #5F5D76;
+  color: var(--isa-color-text-muted);
   margin-bottom: 8px;
 }
 
 .debugInfo pre {
   margin: 8px 0 0 0;
-  color: #2D2A40;
+  color: var(--isa-color-text-default);
   overflow-x: auto;
 }
 

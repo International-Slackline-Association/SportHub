@@ -34,7 +34,7 @@ export const ProfileMediaLinks = ({
           return (
             <SocialIcon
               bgColor="transparent"
-              fgColor="#000000"
+              fgColor="var(--isa-color-text-default)"
               key={index}
               target="_blank"
               url={formattedLink} 
