@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Discipline } from '@ui/Badge';
 import { LocationIcon, CalendarIcon } from '@ui/Icons';
 import styles from './styles.module.css';
-import { getCountryByCode } from '@utils/countries';
+import { countryDisplayName } from '@utils/countries';
 import { ContestData } from '@lib/data-services';
 import StackedMediaCard from '@ui/StackedMediaCard';
 import { cn } from '@utils/cn';
@@ -76,7 +76,7 @@ const FeaturedContestCard = ({ contest }: FeaturedContestCardProps) => {
         </div>
         <div className={styles.metaItem}>
           <LocationIcon size={14} />
-          <span>{city}, {getCountryByCode(country)?.name}</span>
+          <span>{city}, {countryDisplayName(country)}</span>
         </div>
         <div className={styles.metaItem}>
           <CalendarIcon size={14} />

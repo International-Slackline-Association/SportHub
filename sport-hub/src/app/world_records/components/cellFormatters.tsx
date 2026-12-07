@@ -5,8 +5,8 @@ import type { RecordStanding } from "@lib/records-logic";
 import { CellContext, Row } from "@tanstack/react-table";
 import { Badge } from "@slacklineinternational/onsight/react";
 import { Gender } from "@ui/Badge";
-import { CountryFlag, resolveIso2 } from "@ui/CountryFlag";
-import { COUNTRIES } from "@utils/countries";
+import { CountryFlag } from "@ui/CountryFlag";
+import { countryDisplayName } from "@utils/countries";
 import Link from "next/link";
 
 export const linkClassName = "underline text-link hover:text-link-hover visited:text-category-purple-fg";
@@ -47,8 +47,8 @@ export const athleteNamesCellFormatter = <T extends WorldRecord | WorldFirst>(in
   </div>
 );
 
-/** Claims store ISO codes, imported rows country names: both become the country name. */
-const countryName = (country: string) => COUNTRIES.find(c => c.code === resolveIso2(country))?.name ?? country;
+/** Stored values may be IOC, legacy ISO-2, or country names — normalize for display/filter. */
+const countryName = (country: string) => countryDisplayName(country);
 
 /** Countries of the athletes, without repeats, so the select filter lists each country once. */
 export const athleteCountriesAccessor = (row: WorldRecord | WorldFirst) =>

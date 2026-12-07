@@ -3,14 +3,13 @@ import Link from 'next/link';
 
 import { useState } from 'react';
 import ResultsTable from './ResultsTable';
-import { ContestTabGroup, type ContestJudge, type ContestResult, type ContestTabData } from './ContestTabGroup';
+import { ContestTabGroup } from './ContestTabGroup';
 import { ContestAbout } from './ContestAbout';
 import { Button, EmptyState } from '@slacklineinternational/onsight/react';
-
-export type { ContestJudge, ContestResult, ContestTabData };
+import { ContestRecord } from '@lib/relational-types';
 
 export type ContestDetailsProps = {
-  contests: ContestTabData[];
+  contests: ContestRecord[];
   eventId: string;
   eventName: string;
   initialTab?: number;
@@ -79,14 +78,7 @@ export default function ContestDetails({
         </div>
       </div>
       {contest?.results?.length > 0 ? (
-        <ResultsTable
-          data={contest.results.map(result => ({
-            userId: result.id ?? '',
-            name: result.name,
-            place: String(result.rank),
-            points: result.isaPoints,
-          }))}
-        />
+        <ResultsTable data={contest.results} />
       ) : (
         <EmptyState title="No results yet" titleAs="h4" plain>
           Results show up here once they are recorded.

@@ -36,6 +36,7 @@ export interface UserProfileRecord extends UserTableRecord {
   name?: string;
   surname?: string;
   email?: string;
+  /** IOC code (e.g. FRA), not ISO-2. */
   country?: string;
   city?: string;
   birthdate?: string;
@@ -69,6 +70,8 @@ export interface UserProfileRecord extends UserTableRecord {
 /**
  * Athlete Ranking Record (sortKey = "Ranking:{type}:{year}:{discipline}:{gender}:{ageCategory}")
  * Multiple per athlete - one for each ranking category
+ * 
+ * DEPRECATED: Rankings are calculated on the fly from participations. This design was from the previous rankings app.
  */
 export interface AthleteRankingRecord extends UserTableRecord {
   sortKey: string;         // "Ranking:{type}:{year}:{discipline}:{gender}:{ageCategory}"
@@ -448,6 +451,8 @@ export interface ContestResult {
   rank: number; // | undefined
   id?: string;
   name: string; // ?
+  /** Athlete nationality (IOC code, e.g. FRA — same as Profile.country). */
+  country?: string;
   isaPoints: number;
   isPending: boolean;
   stats?: string;

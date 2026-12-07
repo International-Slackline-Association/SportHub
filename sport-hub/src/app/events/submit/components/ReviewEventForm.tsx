@@ -6,7 +6,7 @@ import { ContestFormValues, EventSubmissionFormValues } from "../types";
 import { getContestNameFromForm } from "./contest-inputs/TabbedContestForms";
 import { snakeCaseToTitleCase, textToTitleCase } from "@utils/strings";
 import { disciplineOptions, ageCategoryOptions, judgingSystemOptions, contestSizeOptions, eventGenderOptions } from "@ui/Form/commonOptions";
-import { COUNTRIES } from "@utils/countries";
+import { countryDisplayName } from "@utils/countries";
 import { networkFor } from "react-social-icons";
 import styles from './styles.module.css';
 import { ContestResult } from "@lib/relational-types";
@@ -101,7 +101,7 @@ export const ReviewEventForm = () => {
   const { values } = useFormikContext<EventSubmissionFormValues>();
   const { event, contests = [] } = values;
 
-  const countryName = COUNTRIES.find(c => c.code === event.country)?.name ?? event.country;
+  const countryName = countryDisplayName(event.country);
 
   return (
     <div className="stack gap-6">

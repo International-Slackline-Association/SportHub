@@ -241,7 +241,6 @@ Build output: pages should show `○` (Static), not `ƒ` (Dynamic).
 
 Sort key patterns:
 - `Profile` — user profile metadata, links to `isa-users` via `isaUsersId`
-- `Ranking:{type}:{year}:{discipline}:{gender}:{ageCategory}` — ranking records
 - `Participation:{contestId}` — contest results
 
 ### Events Table (`sporthub-events` / `sporthub-events-dev`)

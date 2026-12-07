@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { AthleteRanking } from "@lib/data-services";
 import { Avatar } from '@ui/Avatar';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
-import { CircleFlag } from 'react-circle-flags';
 import { cn } from '@utils/cn';
 import { Discipline } from '@ui/Badge';
-import { getCountryByCode } from '@utils/countries';
+import { CountryFlag } from '@ui/CountryFlag';
 import { StackedMediaCard } from '@ui/StackedMediaCard';
 import sectionStyles from '@ui/featuredSections.module.css';
 import { Alert, Button, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
@@ -51,14 +50,7 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
         <div className="flex flex-row items-center gap-2">
           <h3>{fullName}</h3>
           {country && (
-            <div className={cn("cluster", "gap-2")}>
-              <CircleFlag
-                countryCode={country.toLowerCase()}
-                height={16}
-                width={16}
-              />
-              <span>{getCountryByCode(country)?.name}</span>
-            </div>
+            <CountryFlag country={country} size={16} iconOnly />
           )}
         </div>
         <div className={cn("contents", "flex-row", "gap-2", "sm:flex")}>
