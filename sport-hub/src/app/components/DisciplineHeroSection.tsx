@@ -114,7 +114,7 @@ export function DisciplineHeroSection() {
     <>
       {/* Onsight's Hero is one picture. This one crossfades when a discipline is hovered. */}
       <figure className="isa-hero">
-        <div className="relative h-[40vw] min-h-[var(--isa-size-hero-min)] max-h-[var(--isa-size-hero-max)] overflow-hidden rounded-lg bg-muted">
+        <div className="relative h-[40vw] min-h-[var(--isa-page-size-hero-min)] max-h-[var(--isa-page-size-hero-max)] overflow-hidden rounded-lg bg-muted">
           <HeroImage
             key={`current-hero-${currentHero.src}`}
             hero={currentHero}
