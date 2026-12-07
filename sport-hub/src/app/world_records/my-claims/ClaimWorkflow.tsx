@@ -4,7 +4,7 @@ import { CLAIM_STATUS_LABELS } from '../components/claimStatus';
 /** Colours follow the status badges (claimStatus.tsx). `dot` and `count` are the number circle. */
 const COLORS: Record<ClaimStatus, { fill: string; stroke: string; text: string; dot: string; count: string }> = {
   draft: { fill: 'var(--isa-color-surface-muted)', stroke: 'var(--isa-color-border-strong)', text: 'var(--isa-color-text-default)', dot: 'var(--isa-color-text-muted)', count: 'var(--isa-color-surface-default)' },
-  pending: { fill: 'var(--isa-color-status-info-bg)', stroke: 'var(--isa-color-status-info-fg)', text: 'var(--isa-color-text-link)', dot: 'var(--isa-color-status-info-fg)', count: 'var(--isa-color-status-info-bg)' },
+  pending: { fill: 'var(--isa-color-status-info-bg)', stroke: 'var(--isa-color-status-info-fg)', text: 'var(--isa-color-status-info-fg)', dot: 'var(--isa-color-status-info-fg)', count: 'var(--isa-color-status-info-bg)' },
   changes_requested: { fill: 'var(--isa-color-status-warning-bg)', stroke: 'var(--isa-color-status-warning-fg)', text: 'var(--isa-color-status-warning-fg)', dot: 'var(--isa-color-status-warning-fg)', count: 'var(--isa-color-status-warning-bg)' },
   published: { fill: 'var(--isa-color-status-success-bg)', stroke: 'var(--isa-color-status-success-fg)', text: 'var(--isa-color-text-success)', dot: 'var(--isa-color-status-success-fg)', count: 'var(--isa-color-status-success-bg)' },
   rejected: { fill: 'var(--isa-color-status-danger-bg)', stroke: 'var(--isa-color-status-danger-fg)', text: 'var(--isa-color-text-danger)', dot: 'var(--isa-color-status-danger-fg)', count: 'var(--isa-color-status-danger-bg)' },
