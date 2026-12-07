@@ -36,6 +36,12 @@ declare module "@tanstack/react-table" {
     dateFilterShowUpcomingToggle?: boolean;
     /** Optional class on the filter control (e.g. flex grow for a text filter). */
     filterClassName?: string;
+    /**
+     * Preferred width of the column as CSS, such as "12rem" or "30%". Passed to the Onsight Table.
+     * A preference, not an exact size: the browser may give the column more or less room.
+     * Not TanStack's `size`, which this table uses (size: 0) to hide filter-only columns.
+     */
+    width?: string;
   }
 }
 
@@ -136,6 +142,7 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
         : null,
       sortable: column.getCanSort(),
       rowHeader: index === 0,
+      width: column.columnDef.meta?.width,
       render: (_row: TData, rowIndex: number) => {
         const cell = visibleRows[rowIndex]?.getVisibleCells().find((item) => item.column.id === column.id);
         return cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null;
