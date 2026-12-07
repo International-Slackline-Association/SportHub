@@ -42,7 +42,7 @@ function CountryDropdown({ value, onChange, disabled }: CountryDropdownProps) {
         type="button"
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className="w-full px-3 py-2 border border-default rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus bg-default text-left flex items-center justify-between disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full px-3 py-2 border border-default rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus bg-default text-left flex items-center justify-between disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <div className="flex items-center gap-2">
           {selectedCountry ? (
@@ -67,7 +67,7 @@ function CountryDropdown({ value, onChange, disabled }: CountryDropdownProps) {
               placeholder="Search countries..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-3 py-1.5 text-sm border border-default rounded focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="w-full px-3 py-1.5 text-sm border border-default rounded focus:outline-hidden focus:ring-2 focus:ring-border-focus"
               autoFocus
             />
           </div>
@@ -255,7 +255,7 @@ export default function ProfileEditForm({
               name="gender"
               value={values.gender}
               onChange={(event) => setFieldValue('gender', event.target.value)}
-              className="w-full px-3 py-2 border border-default rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="w-full px-3 py-2 border border-default rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus"
               disabled={isSubmitting}
             >
               <option value="">Select gender</option>
