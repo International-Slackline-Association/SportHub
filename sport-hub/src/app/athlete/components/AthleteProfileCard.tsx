@@ -22,6 +22,7 @@ export const AthleteProfileCard = ({ disciplines, ...athleteProfile }: AthletePr
     userSubTypes,
     userId,
     athleteSlug,
+    gender,
   } = athleteProfile;
 
   // Calculate age from birthdate
@@ -76,7 +77,7 @@ export const AthleteProfileCard = ({ disciplines, ...athleteProfile }: AthletePr
             value={(
               <span className="flex flex-row flex-wrap gap-1">
                 {disciplines?.map(discipline => (
-                  <Discipline key={discipline} variant={discipline as Discipline} />
+                  <Discipline key={discipline} variant={discipline as Discipline} gender={gender} />
                 ))}
               </span>
             )}

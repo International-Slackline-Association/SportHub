@@ -19,6 +19,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
     discipline,
     name,
     thumbnailUrl,
+    gender,
   } = event;
   const href = `/events/${eventId}`;
   return (
@@ -40,7 +41,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
         {country && (
           <CountryFlag country={country} size={16} />
         )}
-        <Discipline variant={discipline} key={discipline} />
+        <Discipline variant={discipline} gender={gender} key={discipline} />
         <Button
           as={Link}
           variant="secondary"

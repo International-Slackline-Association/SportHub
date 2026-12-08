@@ -25,6 +25,7 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
     profileImage,
     surname,
     userId,
+    gender,
   } = athlete;
 
   const displayName = fullName || `${name} ${surname || ""}`.trim();
@@ -55,7 +56,7 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
         </div>
         <div className={cn("contents", "flex-row", "gap-2", "sm:flex")}>
           {disciplines.map((discipline) => (
-            <Discipline variant={discipline} key={discipline} />
+            <Discipline variant={discipline} gender={gender} key={discipline} />
           ))}
         </div>
         <Button
