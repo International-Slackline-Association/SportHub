@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     const athletes = await getFeaturedAthletes({
       discipline: String(config.enumValue),
       gender: normalizeGender(genderParam) as Gender,
-      year: season,
+      season,
     });
     return NextResponse.json(athletes);
   } catch (error) {

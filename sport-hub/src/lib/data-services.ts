@@ -52,6 +52,7 @@ import {
   type WorldFirst,
   type WorldRecord,
 } from './records-service';
+import { isContestDateInSeason, resolveSeasonYears } from '@utils/season';
 
 // PERFORMANCE OPTIMIZATION: Simple in-memory cache with TTL
 interface CacheEntry<T> {
@@ -204,13 +205,12 @@ function mapProfileToRanking(profile: UserProfileRecord, participationMetadata?:
  * the authoritative source for season totals (unlike Ranking records which
  * may store all-time aggregates depending on how they were seeded/migrated).
  */
-async function getRankingsForYears(
-  years: string[],
+async function getRankingsForSeason(
+  season: string,
   discipline?: string,
 ): Promise<{ men: AthleteRanking[]; women: AthleteRanking[] }> {
-  const yearsSet = new Set(years);
 
-  // Scan all participation records — filter by contestDate year and discipline client-side
+  // Scan all participation records — filter by contestDate and discipline client-side
   const participations: AthleteParticipationRecord[] = await dynamodb.scanItems(USERS_TABLE, {
     filterExpression: 'begins_with(sortKey, :pfix)',
     expressionAttributeValues: { ':pfix': 'Participation:' },
@@ -221,10 +221,10 @@ async function getRankingsForYears(
   const participationsByUserId = participations.reduce((participationsByUserId, participationRecord) => {
     const { contestDate, discipline: contestDiscipline, userId } = participationRecord;
 
-    const isYearInTimeFrame = yearsSet.has(contestDate?.substring(0, 4) || "");
+    const isInSeason = isContestDateInSeason(contestDate, season);
     const isSelectedDiscipline = !discipline || (discipline && discipline == contestDiscipline);
 
-    if (isYearInTimeFrame && isSelectedDiscipline) {
+    if (isInSeason && isSelectedDiscipline) {
       if (participationsByUserId[userId]) {
         participationsByUserId[userId].push(participationRecord);
       } else {
@@ -277,25 +277,22 @@ async function getRankingsForYears(
 
 /**
  * Get athletes for the rankings table, optionally scoped to a specific year.
- * - year = undefined or 'LAST_3_YEARS': aggregate the 3 most recent competition years
- * - year = '2024' (or any specific year): aggregate that year's Ranking records
+ * - season = undefined or 'LAST_3_YEARS': aggregate the 3 most recent competition years
+ * - season = '2024' (or any specific year): aggregate that year's Ranking records
  */
 export async function getRankingsData(
-  year?: string,
+  season: string = "LAST_3_YEARS",
   discipline?: string,
   gender?: Gender,
 ): Promise<AthleteRanking[]> {
-  const currentYear = new Date().getFullYear();
-  const resolvedYears = (!year || year === 'LAST_3_YEARS')
-    ? [String(currentYear), String(currentYear - 1), String(currentYear - 2)]
-    : [year];
+  const resolvedYears = resolveSeasonYears(season)
 
   const cacheKey = `rankings-data-${resolvedYears.join(',')}-${discipline ?? 'all'}-${gender ?? 'all'}`;
   const cached = cache.get<AthleteRanking[]>(cacheKey);
 
   if (cached) return cached;
 
-  const { men, women } = await getRankingsForYears(resolvedYears, discipline);
+  const { men, women } = await getRankingsForSeason(season, discipline);
   const rankings = 
     gender === 'MEN' ? men
     : gender === 'WOMEN' ? women
@@ -311,11 +308,11 @@ export async function getRankingsData(
 export async function getFeaturedAthletes(options?: {
   discipline?: string;
   gender?: Gender;
-  year?: string;
+  season?: string;
 }): Promise<AthleteRanking[]> {
   const limit = 3;
-  const { discipline, gender, year } = options ?? {};
-  const rankings = await getRankingsData(year, discipline, gender);
+  const { discipline, gender, season } = options ?? {};
+  const rankings = await getRankingsData(season, discipline, gender);
 
   return rankings
     .filter((athlete) => {
@@ -404,7 +401,7 @@ export async function getContestsData(): Promise<ContestRecord[]> {
     // Covers both old-format Contest:* fields (contestName/athletes) and
     // new-format Contest:* fields (results/contestSize/totalPrizeValue) plus Metadata.
     const allItems = await scanAllEventItems({
-      projectionExpression: 'eventId, sortKey, contestName, contestDate, country, city, discipline, prize, gender, ageCategory, category, profileUrl, thumbnailUrl, athletes, results, contestSize, totalPrizeValue, contestIndex, eventName, #eventName, startDate, #eventStatus, contests, judges',
+      projectionExpression: 'eventId, sortKey, contestName, contestDate, country, city, discipline, prize, gender, ageCategory, category, profileUrl, thumbnailUrl, athletes, results, contestSize, totalPrizeValue, contestIndex, eventName, #eventName, startDate, endDate, #eventStatus, contests, judges',
       expressionAttributeNames: {
         '#eventName': 'name',     // reserved word
         '#eventStatus': 'status', // reserved word
@@ -443,9 +440,11 @@ export async function getContestsData(): Promise<ContestRecord[]> {
       const contestId = contest.contestId || contest.sortKey.replace(/^Contest:[^:]+:/, '');
       const eventName = String(meta?.eventName || meta?.name || raw.contestName || '');
       const country = String(meta?.country || 'N/A');
-      const startDate = String(raw.startDate || raw.contestDate || meta?.startDate || '');
-      const endDate = String(raw.endDate || raw.contestDate || meta?.endDate || startDate);
-      const contestDate = String(raw.contestDate || startDate);
+      const metaStart = meta?.startDate != null ? String(meta.startDate) : '';
+      const metaEnd = meta?.endDate != null ? String(meta.endDate) : '';
+      const startDate = metaStart || String(raw.startDate || raw.contestDate || '');
+      const endDate = metaEnd || metaStart || String(raw.endDate || raw.contestDate || startDate);
+      const contestDate = String(raw.contestDate || raw.startDate || startDate);
       const dateSortKey = String(contest.dateSortKey || `${contestDate}#${contest.eventId}`);
 
       // New-format: written by saveEventContestRecords / updateEventScores
