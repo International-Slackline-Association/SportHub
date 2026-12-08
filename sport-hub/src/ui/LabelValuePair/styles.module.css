@@ -1,13 +1,13 @@
 .detailLabel {
   font-size: 14px;
   font-weight: 500;
-  color: #71717A;
+  color: var(--isa-color-text-muted);
   margin: 0;
 }
 
 .detailValue {
   font-size: 14px;
   font-weight: 700;
-  color: #52525B;
+  color: var(--isa-color-text-default);
   margin: 0;
 }
