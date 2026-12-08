@@ -581,14 +581,14 @@ export default function TestCSRPage() {
               placeholder="User ID (optional)"
               value={newUser.id}
               onChange={(e) => setNewUser({ ...newUser, id: e.target.value })}
-              className="border border-default p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="border border-default p-3 rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus"
             />
             <input
               type="text"
               placeholder="Name *"
               value={newUser.name}
               onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-              className="border border-default p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="border border-default p-3 rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus"
               required
             />
             <input
@@ -596,7 +596,7 @@ export default function TestCSRPage() {
               placeholder="Email *"
               value={newUser.email}
               onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-              className="border border-default p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="border border-default p-3 rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus"
               required
             />
             <input
@@ -604,7 +604,7 @@ export default function TestCSRPage() {
               placeholder="Country"
               value={newUser.country || ''}
               onChange={(e) => setNewUser({ ...newUser, country: e.target.value })}
-              className="border border-default p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="border border-default p-3 rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus"
             />
           </div>
           <button
@@ -768,7 +768,7 @@ export default function TestCSRPage() {
               placeholder="Search by name or email..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full border border-default p-3 pl-10 rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus"
+              className="w-full border border-default p-3 pl-10 rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus"
             />
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted"

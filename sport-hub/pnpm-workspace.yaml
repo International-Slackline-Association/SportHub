@@ -3,4 +3,4 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
-  - '@slacklineinternational/onsight@0.17.4 || 0.20.0'
+  - '@slacklineinternational/onsight@0.25.0'

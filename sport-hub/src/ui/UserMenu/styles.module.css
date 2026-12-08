@@ -14,18 +14,18 @@
   transition: background 0.2s;
 }
 .userMenuButton:hover {
-  background: var(--isa-color-green-600);
+  background: var(--isa-color-surface-brand-strong);
 }
 
 .userAvatar {
   width: 2rem;
   height: 2rem;
   border-radius: 9999px;
-  background: #2563eb;
+  background: var(--isa-color-text-inverse);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--isa-color-surface-brand);
   font-weight: 500;
   font-size: 1rem;
 }
@@ -56,23 +56,23 @@
   width: 14rem;
   border-radius: 0.375rem;
   box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
-  background: #fff;
+  background: var(--isa-color-surface-raised);
   z-index: 50;
-  border: 1px solid rgba(0,0,0,0.05);
+  border: 1px solid var(--isa-color-border-default);
 }
 
 .userMenuDropdownHeader {
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
-  color: #374151;
-  border-bottom: 1px solid #e5e7eb;
+  color: var(--isa-color-text-default);
+  border-bottom: 1px solid var(--isa-color-border-default);
 }
 .userMenuDropdownName {
   font-weight: 500;
 }
 .userMenuDropdownEmail {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--isa-color-text-muted);
   margin-top: 0.25rem;
 }
 
@@ -80,12 +80,12 @@
   display: block;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--isa-color-text-default);
   text-decoration: none;
   transition: background 0.2s;
 }
 .userMenuDropdownLink:hover {
-  background: #f3f4f6;
+  background: var(--isa-color-surface-muted);
 }
 
 .userMenuDropdownSignOut {
@@ -93,14 +93,14 @@
   text-align: left;
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
-  color: #dc2626;
+  color: var(--isa-color-text-danger);
   background: none;
   border: none;
   cursor: pointer;
   transition: background 0.2s;
 }
 .userMenuDropdownSignOut:hover {
-  background: #f3f4f6;
+  background: var(--isa-color-surface-muted);
 }
 
 .userMenuLoading {
@@ -112,7 +112,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 9999px;
-  background: #d1d5db;
+  background: var(--isa-color-surface-muted);
   animation: pulse 1.5s infinite;
 }
 @keyframes pulse {

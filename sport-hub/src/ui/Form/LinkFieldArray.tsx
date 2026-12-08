@@ -14,7 +14,7 @@ const LinkFormikTextField = <FormType,>({ className, id, onRemove, ...props }: T
   const url = getIn(values, id) as unknown as string;
   return (
     <div className={cn(className, "cluster gap-4")}>
-      <SocialIcon bgColor="transparent" fgColor="#000000" url={url} />
+      <SocialIcon bgColor="transparent" fgColor="var(--isa-color-text-default)" url={url} />
       <FormikTextField
         className="mb-2 grow"
         id={id}

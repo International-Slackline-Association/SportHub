@@ -12,7 +12,7 @@ export const CLAIM_STATUS_LABELS: Record<ClaimStatus, string> = {
 
 const STATUS_CLASSES: Record<ClaimStatus, string> = {
   draft: 'bg-muted text-default border-default',
-  pending: 'bg-status-info-bg text-link border-default',
+  pending: 'bg-status-info-bg text-status-info-fg border-default',
   changes_requested: 'bg-status-warning-bg text-status-warning-fg border-strong',
   published: 'bg-status-success-bg text-success border-default',
   rejected: 'bg-status-danger-bg text-danger border-danger',

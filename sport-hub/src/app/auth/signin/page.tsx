@@ -47,7 +47,7 @@ function SignInContent() {
             <div className="space-y-4">
               <button
                 onClick={handleSignIn}
-                className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-transparent text-base font-medium rounded-md text-inverse bg-action-primary-bg hover:bg-action-primary-bg-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-border-focus transition-colors"
+                className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-transparent text-base font-medium rounded-md text-inverse bg-action-primary-bg hover:bg-action-primary-bg-hover focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-border-focus transition-colors"
               >
                 <svg
                   className="h-5 w-5"
