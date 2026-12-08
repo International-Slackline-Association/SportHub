@@ -1,33 +1,28 @@
-import { Avatar } from '@ui/Avatar';
+import { Avatar } from '@slacklineinternational/onsight/react';
 import { cn } from '@utils/cn';
 import ClipBoardButton from './ClipboardButton';
 import { SocialIcon } from 'react-social-icons';
 
 type ProfileMediaLinksProps = {
-  avatarDefaultLabel?: string;
   isSquare?: boolean;
   links?: string[];
+  /** Name the avatar takes its initials from when there is no image. */
+  name: string;
   profileImage?: string;
   /** Link the Copy Link button copies (path or absolute URL). Defaults to the current page. */
   shareUrl?: string;
 }
 
 export const ProfileMediaLinks = ({
-  avatarDefaultLabel,
   isSquare,
+  name,
   profileImage,
   links,
   shareUrl
 }: ProfileMediaLinksProps) => {
   return (
     <div className={cn("flex flex-col", "items-center", "gap-4")}>
-      <Avatar
-        alt={`${avatarDefaultLabel} image`}
-        defaultLabel={avatarDefaultLabel || ""}
-        image={profileImage}
-        isSquare={isSquare}
-        size="medium"
-      />
+      <Avatar decorative name={name} size="xlarge" square={isSquare} src={profileImage} />
       <div className="flex flex-row">
         {links?.map((link, index) => {
           const formattedLink = link.startsWith('http') ? link : `https://${link}`;

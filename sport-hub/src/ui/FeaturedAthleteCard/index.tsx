@@ -2,14 +2,13 @@
 import Link from 'next/link';
 
 import { AthleteRanking } from "@lib/data-services";
-import { Avatar } from '@ui/Avatar';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { cn } from '@utils/cn';
 import { Discipline } from '@ui/Badge';
 import { CountryFlag } from '@ui/CountryFlag';
 import { StackedMediaCard } from '@ui/StackedMediaCard';
 import sectionStyles from '@ui/featuredSections.module.css';
-import { Alert, Button, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
+import { Alert, Avatar, Button, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
 import { useQuery } from "@tanstack/react-query";
 
 export interface FeaturedAthleteCardProps {
@@ -27,8 +26,7 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
     userId,
   } = athlete;
 
-  const displayName = fullName || `${name} ${surname || ""}`.trim();
-  const abbreviatedName = `${name.toUpperCase().charAt(0)}${surname?.toUpperCase().charAt(0) || ""}`;
+  const displayName = fullName || [name, surname].filter(Boolean).join(' ');
   const href = `/athlete/${userId}`;
 
 
@@ -36,12 +34,7 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
     <StackedMediaCard
       className="px-4 pt-8"
       media={
-        <Avatar
-          alt={displayName}
-          defaultLabel={abbreviatedName}
-          image={profileImage}
-          size="small"
-        />
+        <Avatar decorative name={displayName} size="large" src={profileImage} />
       }
       desktopDirection="horizontal"
       mobileDirection="vertical"
