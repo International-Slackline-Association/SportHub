@@ -17,27 +17,29 @@
   background: var(--isa-color-surface-brand-strong);
 }
 
+/* White disc with brand initials, so the avatar stands out on the brand header.
+   Onsight's default avatar colors are for light surfaces (ISA-95). */
 .userAvatar {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 9999px;
-  background: var(--isa-color-text-inverse);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background-color: var(--isa-color-text-inverse);
   color: var(--isa-color-surface-brand);
-  font-weight: 500;
-  font-size: 1rem;
 }
 
-.userMenuText {
-  display: none;
+/* Below sm the name and email are hidden from view only: they are still the
+   accessible name of the menu button. */
+@media not all and (min-width: 40rem) {  /* --breakpoint-sm: 640px */
+  .userMenuText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 40rem) {  /* --breakpoint-sm: 640px */
   .userMenuText {
     color: var(--isa-color-surface-subtle);
-    display: block;
     text-align: left;
   }
   .userMenuName {

@@ -66,3 +66,10 @@ footer.isa-footer.sport-hub-footer .sport-hub-footer__brand {
   justify-self: end;
   align-self: center;
 }
+
+/* Workaround for an Onsight bug: the menu drawer sits inside the brand header in
+   the DOM, so it inherits the header's white focus ring on a light panel.
+   Remove once fixed upstream. */
+.isa-header .isa-drawer {
+  --isa-focus-color: var(--isa-color-border-focus);
+}
