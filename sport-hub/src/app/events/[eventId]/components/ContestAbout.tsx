@@ -43,7 +43,7 @@ export const ContestAbout = ({ contest }: { contest: ContestRecord }) => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-row gap-8 flex-wrap">
-        <LabelValuePair label="Discipline" value={<Discipline variant={disciplineKey} />} />
+        <LabelValuePair label="Discipline" value={<Discipline variant={disciplineKey} gender={gender} />} />
         <LabelValuePair label="Gender" value={<Gender value={(gender || "") as ContestGender} />} />
         <LabelValuePair label="Age Category" value={<AgeCategory variant={(ageCategory || "") as AgeCategory} />} />
         <LabelValuePair label="Contest Size" value={<ContestSize value={contestSize as ContestType} />} />

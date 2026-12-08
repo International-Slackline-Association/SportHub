@@ -34,6 +34,7 @@ const FeaturedContestCard = ({ contest }: FeaturedContestCardProps) => {
     city,
     discipline,
     thumbnailUrl,
+    gender,
   } = contest;
 
   const startDateObj = new Date(startDate);
@@ -83,7 +84,7 @@ const FeaturedContestCard = ({ contest }: FeaturedContestCardProps) => {
           <span>{formatDateRange(startDateObj, endDateObj)}</span>
         </div>
         <div className={styles.statsRow}>
-          <Discipline variant={discipline} />
+          <Discipline variant={discipline} gender={gender} />
         </div>
         <Button
           as={Link}
