@@ -16,8 +16,8 @@ import {
   PaginationState,
   Row,
 } from "@tanstack/react-table";
-import { useId, useMemo, useState, type ReactNode } from "react";
-import { SelectField, Table as DataTable } from "@slacklineinternational/onsight/react";
+import { useId, useMemo, useState } from "react";
+import { Pagination, SelectField, Table as DataTable, type TableColumn } from "@slacklineinternational/onsight/react";
 import { TableFilters } from "./TableFilters";
 
 declare module "@tanstack/react-table" {
@@ -36,6 +36,12 @@ declare module "@tanstack/react-table" {
     dateFilterShowUpcomingToggle?: boolean;
     /** Optional class on the filter control (e.g. flex grow for a text filter). */
     filterClassName?: string;
+    /**
+     * Preferred width of the column as CSS, such as "12rem" or "30%". Passed to the Onsight Table.
+     * A preference, not an exact size: the browser may give the column more or less room.
+     * Not TanStack's `size`, which this table uses (size: 0) to hide filter-only columns.
+     */
+    width?: string;
   }
 }
 
@@ -47,14 +53,6 @@ export type RowClassContext<TData> = {
   globalIndex: number;
 };
 
-type TableColumn = {
-  key: string;
-  header: ReactNode;
-  sortable?: boolean;
-  rowHeader?: boolean;
-  render: (rowIndex: number) => ReactNode;
-};
-
 type TableProps<TData,> = {
   extraFilters?: React.ReactNode;
   options: Partial<TableOptions<TData>>;
@@ -62,163 +60,11 @@ type TableProps<TData,> = {
   title?: string;
   /** Accessible name when there is no visible title. */
   label?: string;
-  /**
-   * Class for each body row. Onsight's Table cannot class a row, so a table
-   * that sets this is drawn with the isa-table markup instead.
-   */
+  /** Class for each body row, with the row's neighbours for grouping. */
   rowClassName?: (context: RowClassContext<TData>) => string | undefined;
 };
 
 const PAGE_SIZES = [10, 50, 100, 1000];
-
-/** Same page list as Onsight. The package entry does not export pageList. */
-function pageList(page: number, pageCount: number, siblings = 1): Array<number | null> {
-  const wanted = new Set([1, pageCount]);
-  for (let p = page - siblings; p <= page + siblings; p++) if (p >= 1 && p <= pageCount) wanted.add(p);
-  const sorted = [...wanted].sort((a, b) => a - b);
-  const out: Array<number | null> = [];
-  sorted.forEach((p, i) => {
-    if (i > 0) {
-      const gap = p - sorted[i - 1];
-      if (gap === 2) out.push(p - 1);
-      else if (gap > 2) out.push(null);
-    }
-    out.push(p);
-  });
-  return out;
-}
-
-function PageIcon({ d }: { d: string }) {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  );
-}
-
-/**
- * Onsight Pagination renders nothing when every row fits on one page, which
- * makes the footer jump. This copy stays on screen and disables both directions.
- */
-function TablePagination({ page, pageCount, onPageChange }: { page: number; pageCount: number; onPageChange: (page: number) => void }) {
-  const count = Math.max(pageCount, 1);
-  const current = pageCount < 1 ? 1 : page;
-  const item = (target: number, label: string, children: ReactNode, key: string | number) => (
-    <li key={key}>
-      <button
-        aria-current={target === current && target >= 1 && target <= count ? "page" : undefined}
-        aria-label={label}
-        className="isa-pagination__item"
-        disabled={target < 1 || target > count || undefined}
-        onClick={() => onPageChange(target)}
-        type="button"
-      >
-        {children}
-      </button>
-    </li>
-  );
-
-  return (
-    <nav aria-label="Pagination" className="isa-pagination">
-      <ul className="isa-pagination__list">
-        {item(current - 1, "Previous page", <><PageIcon d="M15 6l-6 6 6 6" /><span className="isa-pagination__word">Previous</span></>, "prev")}
-        {pageList(current, count).map((p, i) => (
-          p === null
-            ? <li key={`gap-${i}`}><span aria-hidden className="isa-pagination__gap">…</span></li>
-            : item(p, `Page ${p}`, String(p), p)
-        ))}
-        {item(current + 1, "Next page", <><span className="isa-pagination__word">Next</span><PageIcon d="M9 6l6 6-6 6" /></>, "next")}
-      </ul>
-    </nav>
-  );
-}
-
-function SortIcon() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 19V5M6 11l6-6 6 6" />
-    </svg>
-  );
-}
-
-function ClassedTable<TData>({
-  columns,
-  label,
-  onSortChange,
-  rowClassName,
-  rows,
-  sort,
-  title,
-  visibleRows,
-  allRows,
-}: {
-  columns: TableColumn[];
-  label: string;
-  onSortChange: (next: { key: string; direction: "ascending" | "descending" }) => void;
-  rowClassName: (context: RowClassContext<TData>) => string | undefined;
-  rows: TData[];
-  sort?: { key: string; direction: "ascending" | "descending" };
-  title?: string;
-  visibleRows: Row<TData>[];
-  allRows: Row<TData>[];
-}) {
-  const captionId = useId();
-  return (
-    <div
-      aria-label={title ? undefined : label}
-      aria-labelledby={title ? captionId : undefined}
-      className="isa-table-wrap"
-      role="region"
-      tabIndex={0}
-    >
-      <table className="isa-table isa-table--sticky-first">
-        {title ? <caption id={captionId}>{title}</caption> : null}
-        <thead>
-          <tr>
-            {columns.map((column) => {
-              const sorted = sort?.key === column.key ? sort.direction : "none";
-              return (
-                <th aria-sort={column.sortable ? sorted : undefined} key={column.key} scope="col">
-                  {column.sortable ? (
-                    <button
-                      className="isa-table__sort"
-                      onClick={() => onSortChange({
-                        key: column.key,
-                        direction: sort?.key === column.key && sort.direction === "ascending" ? "descending" : "ascending",
-                      })}
-                      type="button"
-                    >
-                      {column.header}
-                      <SortIcon />
-                    </button>
-                  ) : column.header}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((_row, index) => {
-            const row = visibleRows[index];
-            const globalIndex = allRows.findIndex((item) => item.id === row?.id);
-            const className = row
-              ? rowClassName({ row, index, rows: visibleRows, allRows, globalIndex })
-              : undefined;
-            return (
-              <tr className={className} key={row?.id ?? index}>
-                {columns.map((column) => (
-                  column.rowHeader
-                    ? <th key={column.key} scope="row">{column.render(index)}</th>
-                    : <td key={column.key}>{column.render(index)}</td>
-                ))}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClassName }: TableProps<TData>) => {
   const pageSizeId = useId();
@@ -287,7 +133,7 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
   const from = total === 0 ? 0 : Math.min(pageIndex * pageSize + 1, total);
   const to = Math.min((pageIndex + 1) * pageSize, total);
   const pageSizes = PAGE_SIZES.includes(pageSize) ? PAGE_SIZES : [...PAGE_SIZES, pageSize].sort((a, b) => a - b);
-  const columns: TableColumn[] = table.getVisibleLeafColumns().map((column, index) => {
+  const columns: TableColumn<TData>[] = table.getVisibleLeafColumns().map((column, index) => {
     const header = headerByColumn.get(column.id);
     return {
       key: column.id,
@@ -296,7 +142,8 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
         : null,
       sortable: column.getCanSort(),
       rowHeader: index === 0,
-      render: (rowIndex: number) => {
+      width: column.columnDef.meta?.width,
+      render: (_row: TData, rowIndex: number) => {
         const cell = visibleRows[rowIndex]?.getVisibleCells().find((item) => item.column.id === column.id);
         return cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null;
       },
@@ -311,51 +158,39 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
   return (
     <div className="w-full min-w-0 flex flex-col gap-4">
       <TableFilters extraFilters={extraFilters} table={table} label={title ? `Filter ${title}` : "Filter the table"} />
-      {rowClassName ? (
-        <ClassedTable
-          allRows={allRows}
-          columns={columns}
-          label={label}
-          onSortChange={onSortChange}
-          rowClassName={rowClassName}
-          rows={rows}
-          sort={sort}
-          title={title}
-          visibleRows={visibleRows}
-        />
-      ) : (
-        <DataTable
-          aria-label={title ? undefined : label}
-          caption={title}
-          columns={columns.map((column) => ({
-            ...column,
-            render: (_row: TData, rowIndex: number) => column.render(rowIndex),
-          }))}
-          onSortChange={onSortChange}
-          rowKey={(_row, index) => visibleRows[index]?.id ?? index}
-          rows={rows}
-          sort={sort}
-          stickyFirst
-        />
-      )}
+      <DataTable
+        aria-label={title ? undefined : label}
+        caption={title}
+        columns={columns}
+        onSortChange={onSortChange}
+        rowClassName={rowClassName && ((_row: TData, index: number) => {
+          const row = visibleRows[index];
+          if (!row) return undefined;
+          const globalIndex = allRows.findIndex((item) => item.id === row.id);
+          return rowClassName({ row, index, rows: visibleRows, allRows, globalIndex });
+        })}
+        rowKey={(_row, index) => visibleRows[index]?.id ?? index}
+        rows={rows}
+        sort={sort}
+        stickyFirst
+      />
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <p className="isa-help m-0 flex items-center" style={{ minHeight: "var(--isa-size-touch-target)" }}>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="isa-help m-0">
           Showing {from} to {to} of {total}
         </p>
-        <div className="w-40">
-          <SelectField
-            id={pageSizeId}
-            label="Rows per page"
-            value={String(pageSize)}
-            onChange={(event) => table.setPageSize(Number(event.target.value))}
-          >
-            {pageSizes.map((size) => (
-              <option key={size} value={size}>{size}</option>
-            ))}
-          </SelectField>
-        </div>
-        <TablePagination
+        <SelectField
+          id={pageSizeId}
+          inline
+          label="Rows per page"
+          value={String(pageSize)}
+          onChange={(event) => table.setPageSize(Number(event.target.value))}
+        >
+          {pageSizes.map((size) => (
+            <option key={size} value={size}>{size}</option>
+          ))}
+        </SelectField>
+        <Pagination
           onPageChange={(page) => table.setPageIndex(page - 1)}
           page={pageIndex + 1}
           pageCount={table.getPageCount()}

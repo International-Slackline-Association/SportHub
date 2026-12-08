@@ -1,8 +1,8 @@
 import { Column, Row } from "@tanstack/react-table";
-import { Autocomplete, Checkbox, SelectField, TextField } from "@slacklineinternational/onsight/react";
+import { Autocomplete, Checkbox, MultiSelectField, SelectField, TextField } from "@slacklineinternational/onsight/react";
 import { COUNTRIES } from "@utils/countries";
 import { ContestsGenderDropdown, ContestSizeDropdown, DisciplineDropdown, RecordsGenderDropdown } from "@ui/Form";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import styles from "./filters.module.css";
 
 type DateRangeFilterValue = { startDate?: string; endDate?: string } | undefined;
@@ -118,67 +118,17 @@ const MultiSelectTableFilter = <TData,>({ column, rows }: TableFilterProps<TData
   const emptyLabel = column.columnDef.meta?.filterEmptyLabel ?? "All";
   const options = explicitOptions
     ?? [...new Set(rows.map(row => String(row.getValue(column.id))))].sort().map(value => ({ value, label: value }));
-  const selected = (column.getFilterValue() as string[] | undefined) ?? [];
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const label = columnLabel(column);
-  const labelId = `${column.id}-label`;
-  const summary = selected.length === 0 || selected.length === options.length
-    ? emptyLabel
-    : options.filter((option) => selected.includes(option.value)).map((option) => option.label).join(", ");
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  const toggle = (value: string) => {
-    const next = selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value];
-    // Keep the options' order so the selection reads the same way as the list
-    column.setFilterValue(options.map(option => option.value).filter(item => next.includes(item)));
-  };
 
   return (
-    <div className="isa-field" ref={rootRef}>
-      <span className="isa-label" id={labelId}>{label}</span>
-      <div className="isa-autocomplete">
-        <span className="isa-select">
-          <button
-            aria-expanded={open}
-            aria-haspopup="true"
-            aria-labelledby={labelId}
-            className={`isa-input text-left ${styles.trigger}`}
-            id={column.id}
-            onClick={() => setOpen((current) => !current)}
-            title={summary}
-            type="button"
-          >
-            <span className="block truncate">{summary}</span>
-          </button>
-        </span>
-        <div className={`isa-autocomplete__list ${styles.menu}`} hidden={!open} role="group" aria-label={label}>
-          {options.map(({ value, label: optionLabel }) => (
-            <Checkbox
-              key={value}
-              checked={selected.includes(value)}
-              label={optionLabel}
-              onChange={() => toggle(value)}
-            />
-          ))}
-        </div>
-      </div>
-    </div>
+    <MultiSelectField
+      id={column.id}
+      label={columnLabel(column)}
+      labels={{ count: (n) => n === options.length ? emptyLabel : `${n} selected` }}
+      onChange={(next) => column.setFilterValue(next)}
+      options={options}
+      placeholder={emptyLabel}
+      value={(column.getFilterValue() as string[] | undefined) ?? []}
+    />
   );
 };
 

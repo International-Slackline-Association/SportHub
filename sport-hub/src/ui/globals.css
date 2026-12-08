@@ -2,12 +2,6 @@
 @import '@slacklineinternational/onsight/fonts.css';
 @import '@slacklineinternational/onsight/tailwind.css';
 @import '@slacklineinternational/onsight/components.css' layer(components);
-/* Tailwind's margin reset drops the browser's dialog centering, and a stretched
-   height pins the dialog to the top. Fit the content and let auto margins center it. */
-.isa-dialog {
-  height: fit-content;
-  margin: auto;
-}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -23,28 +17,6 @@ body {
   margin: 0;
   padding: 0;
   min-width: 320px;
-}
-
-/* This rule is unlayered, so it beats Onsight's error color, which lives in
-   the components layer. Field errors have to stay red. */
-p.isa-error {
-  color: var(--isa-color-text-danger);
-  font-weight: var(--isa-font-weight-semibold);
-  font-size: var(--isa-font-size-sm);
-  line-height: var(--isa-font-line-height-normal);
-}
-
-.isa-input[aria-invalid="true"],
-.isa-select > select[aria-invalid="true"] {
-  border-color: var(--isa-color-field-border-invalid);
-  box-shadow: inset 0 0 0 1px var(--isa-color-field-border-invalid);
-}
-
-/* Onsight lays each suggestion out as a flex row, so the matched <mark>
-   becomes its own column beside the rest of the label. List options are the
-   Onsight widget; the icon menus use a button and stay a row. */
-li.isa-autocomplete__option {
-  display: block;
 }
 
 /* The home hero stacks two pictures to crossfade. Onsight sizes every img in
