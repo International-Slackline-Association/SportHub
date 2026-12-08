@@ -85,7 +85,6 @@
     "classnames": "^2.5.1",
     "clsx": "^2.1.1",
     "formik": "^2.4.6",
-    "google": "link:next/font/google",
     "next": "~15.5.29",
     "next-auth": "5.0.0-beta.32",
     "nodemailer": "10.6.0",
