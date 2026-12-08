@@ -33,14 +33,13 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
 
   return (
     <StackedMediaCard
-      className="px-4 pt-8"
       media={
         <Avatar decorative name={displayName} size="large" src={profileImage} />
       }
       desktopDirection="horizontal"
       mobileDirection="vertical"
     >
-      <div className="stack gap-1 items-center">
+      <div className="flex flex-col gap-1 items-center justify-center">
         <div className="flex flex-row items-center gap-2">
           <h3>{fullName}</h3>
           {country && (
@@ -56,6 +55,7 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
           as={Link}
           variant="secondary"
           href={href}
+          size="small"
         >
           View Profile
         </Button>
