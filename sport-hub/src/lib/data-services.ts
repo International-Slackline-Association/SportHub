@@ -1,5 +1,6 @@
 import { revalidateTag, unstable_cache } from 'next/cache';
 import type {
+  ContestJudge,
   ContestRecord,
   ContestResult,
   EventMetadataRecord,
@@ -403,7 +404,7 @@ export async function getContestsData(): Promise<ContestRecord[]> {
     // Covers both old-format Contest:* fields (contestName/athletes) and
     // new-format Contest:* fields (results/contestSize/totalPrizeValue) plus Metadata.
     const allItems = await scanAllEventItems({
-      projectionExpression: 'eventId, sortKey, contestName, contestDate, country, city, discipline, prize, gender, ageCategory, category, profileUrl, thumbnailUrl, athletes, results, contestSize, totalPrizeValue, contestIndex, eventName, #eventName, startDate, #eventStatus, contests',
+      projectionExpression: 'eventId, sortKey, contestName, contestDate, country, city, discipline, prize, gender, ageCategory, category, profileUrl, thumbnailUrl, athletes, results, contestSize, totalPrizeValue, contestIndex, eventName, #eventName, startDate, #eventStatus, contests, judges',
       expressionAttributeNames: {
         '#eventName': 'name',     // reserved word
         '#eventStatus': 'status', // reserved word
@@ -487,6 +488,7 @@ export async function getContestsData(): Promise<ContestRecord[]> {
           contestSize: parseContestSize(raw),
           profileUrl: (meta?.profileUrl as string | undefined) || (raw.profileUrl as string | undefined),
           thumbnailUrl: (meta?.thumbnailUrl as string | undefined) || (raw.thumbnailUrl as string | undefined),
+          judges: raw.judges as ContestJudge[] | undefined,
           results,
         };
       }
@@ -526,6 +528,7 @@ export async function getContestsData(): Promise<ContestRecord[]> {
         contestSize: parseContestSize(raw),
         profileUrl: contest.profileUrl,
         thumbnailUrl: contest.thumbnailUrl,
+        judges: raw.judges as ContestJudge[] | undefined,
         results,
       };
     });
@@ -545,6 +548,10 @@ export async function getContestsData(): Promise<ContestRecord[]> {
 // ATHLETE PROFILE DATA SERVICES
 // ===========================================
 
+/**
+ * One athlete results row for the profile Contests tab.
+ * Assembled from Participation + Contest + Event Metadata (not its own sort key).
+ */
 export interface AthleteContest {
   rank: number;
   eventId: string;
@@ -552,7 +559,7 @@ export interface AthleteContest {
   eventName: string;
   contest: string;
   discipline: string;
-  gender?: string;
+  gender?: ContestGender;
   ageCategory?: string;
   points: number;
   contestSize: string;
@@ -568,14 +575,12 @@ export type { DisplayAthlete, WorldRecord, WorldFirst } from './records-service'
  */
 export async function getAthleteContests(athleteId: string): Promise<AthleteContest[]> {
   try {
-    // Use optimized participations query
     const { participations } = await getAthleteParticipationsOptimized(athleteId, 100);
 
     if (!participations || participations.length === 0) {
       return [];
     }
 
-    // Fetch event metadata for unique events
     const uniqueEventIds = [...new Set(participations.map(p => p.eventId))];
     const eventMetadataResults = await Promise.all(uniqueEventIds.map(id => getEvent(id)));
     const eventMetadataMap = new Map<string, EventMetadataRecord>();
@@ -585,8 +590,6 @@ export async function getAthleteContests(athleteId: string): Promise<AthleteCont
       }
     });
 
-    // Fetch contest records to get athlete counts
-    // Contest sortKey format: "Contest:{discipline}:{contestId}"
     const contestResults = await Promise.all(
       participations.map(p => getContest(p.eventId, `Contest:${p.discipline}:${p.contestId}`))
     );
@@ -597,7 +600,6 @@ export async function getAthleteContests(athleteId: string): Promise<AthleteCont
       }
     });
 
-    // Map participations to contest format
     const contests: AthleteContest[] = participations.map(participation => {
       const eventMetadata = eventMetadataMap.get(participation.eventId);
       const contest = contestMap.get(`${participation.eventId}:${participation.contestId}`);
@@ -613,7 +615,7 @@ export async function getAthleteContests(athleteId: string): Promise<AthleteCont
         ageCategory: contest?.ageCategory,
         points: parseFloat(participation.points || '0'),
         contestSize: contest?.contestSize || '',
-        dates: participation.contestDate
+        dates: participation.contestDate,
       };
     });
 
@@ -624,6 +626,53 @@ export async function getAthleteContests(athleteId: string): Promise<AthleteCont
   }
 }
 
+function isJudgeOnContest(judges: ContestJudge[] | undefined, userId: string): ContestJudge | undefined {
+  return judges?.find(j => j.userId === userId);
+}
+
+/**
+ * Published contests this user has judged (from judges[] on Contest records).
+ */
+export async function getAthleteJudgedContests(userId: string): Promise<ContestRecord[]> {
+  try {
+    const contests = await getContestsData();
+    return contests
+      .filter(contest => isJudgeOnContest(contest.judges, userId))
+      .sort(
+        (a, b) =>
+          new Date(b.endDate || b.startDate).getTime() -
+          new Date(a.endDate || a.startDate).getTime(),
+      );
+  } catch (error) {
+    console.error('Error fetching judged contests:', error);
+    return [];
+  }
+}
+
+/**
+ * Published events this user created or is listed on as an organizer.
+ */
+export async function getAthleteOrganizedEvents(userId: string): Promise<EventMetadataRecord[]> {
+  try {
+    const allItems = await getAllEventDataRaw();
+
+    const organized = allItems.filter((item): item is EventMetadataRecord => {
+      if (item.sortKey !== 'Metadata') return false;
+      const event = item as EventMetadataRecord;
+      if (event.status !== 'published') return false;
+      const isCreator = event.createdBy === userId;
+      const listedOrganizer = event.organizers?.some(o => o.userId === userId);
+      return isCreator || Boolean(listedOrganizer);
+    }) as EventMetadataRecord[];
+
+    return organized.sort(
+      (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
+    );
+  } catch (error) {
+    console.error('Error fetching organized events:', error);
+    return [];
+  }
+}
 
 /** Build a lowercase-email → userId map from all user profiles (used for sheet joins). */
 const buildEmailToUserIdMap = async () =>

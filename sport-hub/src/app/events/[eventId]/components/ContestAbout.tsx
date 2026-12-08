@@ -24,7 +24,9 @@ const NameLink = (user: (ContestJudge | EventOrganizer) & { isPending?: boolean;
     );
   }
 
-  return name;
+  return (
+    <span className="border-strong">{name}</span>
+  );
 };
 
 export const ContestAbout = ({ contest }: { contest: ContestRecord }) => {

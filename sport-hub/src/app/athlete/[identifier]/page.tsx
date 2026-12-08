@@ -1,11 +1,8 @@
 import { Alert } from '@slacklineinternational/onsight/react';
 import { notFound, permanentRedirect } from 'next/navigation';
-import Link from 'next/link';
 import { getUserIdByAthleteSlug } from '@lib/user-query-service';
 import { AthleteProfileCard } from '../components/AthleteProfileCard';
 import AthleteDataTabs from '../components/AthleteDataTabs';
-import { getPublishedEventsByOrganizer } from '../../events/submit/actions';
-import { COUNTRIES } from '@utils/countries';
 import { getAthletePageData } from './actions';
 
 interface AthleteProfilePageProps {
@@ -28,7 +25,15 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
   }
 
   // Fetch only profile data server-side for immediate display
-  const { success, profile, contests, worldRecords, worldFirsts } = await getAthletePageData(userId) || {};
+  const {
+    success,
+    profile,
+    contests,
+    worldRecords,
+    worldFirsts,
+    judgedContests,
+    organizedEvents,
+  } = await getAthletePageData(userId) || {};
 
   if (!profile) {
     notFound();
@@ -50,11 +55,6 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
 
   const disciplines = [...new Set(contests?.map(c => c.discipline as Discipline))].filter(Boolean);
 
-  const isOrganizer = profile.userSubTypes?.includes('organizer');
-  const organizedEvents = isOrganizer
-    ? await getPublishedEventsByOrganizer(userId)
-    : [];
-
   return (
     <div className="stack gap-4">
       <AthleteProfileCard
@@ -63,51 +63,14 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
       />
       <section>
         <AthleteDataTabs
+          userId={userId}
           contests={contests}
           worldRecords={worldRecords}
           worldFirsts={worldFirsts}
+          judgedContests={judgedContests}
+          organizedEvents={organizedEvents}
         />
       </section>
-      {isOrganizer && organizedEvents.length > 0 && (
-        <section>
-          <h3 className="text-xl font-bold mb-4">Organized Events</h3>
-          <div className="space-y-3">
-            {organizedEvents.map((event) => {
-              const eventId = String(event.eventId ?? '');
-              const startDate = event.startDate ? new Date(String(event.startDate)).toLocaleDateString() : null;
-              const endDate = event.endDate ? new Date(String(event.endDate)).toLocaleDateString() : null;
-              const dates = startDate && endDate && startDate !== endDate
-                ? `${startDate} – ${endDate}`
-                : startDate ?? '—';
-              const countryCode = String(event.country ?? '');
-              const countryName = COUNTRIES.find(c => c.code === countryCode)?.name ?? countryCode;
-              const location = [event.city, countryName].filter(Boolean).join(', ') || '—';
-              const contestCount = Array.isArray(event.contests) ? event.contests.length : 0;
-
-              return (
-                <Link
-                  key={eventId}
-                  href={`/events/${encodeURIComponent(eventId)}`}
-                  className="block bg-default rounded-lg border border-default p-4 hover:border-focus hover:shadow-sm transition-all"
-                >
-                  <div className="flex justify-between items-start gap-4 flex-wrap">
-                    <div className="stack gap-1">
-                      <p className="font-semibold text-link">{String(event.eventName ?? '—')}</p>
-                      <p className="text-sm text-muted">{location}</p>
-                    </div>
-                    <div className="text-right text-sm text-muted shrink-0">
-                      <p>{dates}</p>
-                      {contestCount > 0 && (
-                        <p>{contestCount} contest{contestCount !== 1 ? 's' : ''}</p>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

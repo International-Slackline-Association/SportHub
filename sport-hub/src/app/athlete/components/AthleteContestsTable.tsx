@@ -27,26 +27,26 @@ const contestLabel = (row: AthleteContest): string =>
 
 const columnHelper = createColumnHelper<AthleteContest>();
 const columns = [
-  columnHelper.accessor("rank", {
-    header: "Rank",
+  columnHelper.accessor('rank', {
+    header: 'Rank',
     size: 40,
   }),
-  columnHelper.accessor("eventName", {
+  columnHelper.accessor('eventName', {
     enableColumnFilter: true,
-    header: "Event",
+    header: 'Event',
     meta: {
-      filterVariant: "text",
+      filterVariant: 'text',
     },
-    filterFn: "includesString",
+    filterFn: 'includesString',
     cell: (info) => (
       <Link href={`/events/${info.row.original.eventId}`} className="text-link hover:underline">
         {info.getValue()}
       </Link>
     ),
   }),
-  columnHelper.accessor((row) => contestLabel(row), {
-    id: "contestLabel",
-    header: "Contest",
+  columnHelper.accessor(contestLabel, {
+    id: 'contestLabel',
+    header: 'Contest',
     cell: (info) => {
       const row = info.row.original;
       return (
@@ -59,12 +59,10 @@ const columns = [
       );
     },
   }),
-  columnHelper.accessor(
-  "discipline",
-  {
-    id: "discipline",
+  columnHelper.accessor('discipline', {
+    id: 'discipline',
     enableColumnFilter: true,
-    header: "Discipline",
+    header: 'Discipline',
     meta: { filterVariant: 'discipline' },
     cell: info => {
       const disciplineEnum = info.getValue();
@@ -80,23 +78,24 @@ const columns = [
       );
     },
   }),
-  columnHelper.accessor("points", {
-    header: "Points",
+  columnHelper.accessor('points', {
+    header: 'Points',
     size: 40,
   }),
-  columnHelper.accessor("contestSize", {
-    id: "contestSize",
+  columnHelper.accessor('contestSize', {
+    id: 'contestSize',
     enableColumnFilter: true,
-    header: "Contest Size",
+    header: 'Contest Size',
     cell: info => (
       <ContestSize value={info.getValue()} variant="normal" />
     ),
     meta: { filterVariant: 'contest-size', filterIncludeAll: true },
     size: 100,
   }),
-  columnHelper.accessor((row: AthleteContest) => new Date(row.dates), {
-    header: "Date",
-    sortingFn: "datetime",
+  columnHelper.accessor(row => new Date(row.dates), {
+    id: 'date',
+    header: 'Date',
+    sortingFn: 'datetime',
     cell: info => formatDate(info.getValue()),
     size: 60,
   }),
