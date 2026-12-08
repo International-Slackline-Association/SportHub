@@ -71,7 +71,7 @@ export default function SearchBar({ onSearch, onClear, isSearching, currentQuery
             placeholder="Search by name or email..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full border border-default p-3 pl-10 rounded-md focus:outline-none focus:ring-2 focus:ring-border-focus"
+            className="w-full border border-default p-3 pl-10 rounded-md focus:outline-hidden focus:ring-2 focus:ring-border-focus"
           />
           <svg
             className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted"
@@ -90,7 +90,7 @@ export default function SearchBar({ onSearch, onClear, isSearching, currentQuery
             onClick={() => setIsRoleMenuOpen(!isRoleMenuOpen)}
             disabled={isSearching}
             title={rolesInput.length ? rolesSummary(rolesInput) : 'All roles'}
-            className="w-48 h-full flex items-center justify-between gap-2 border border-default p-3 rounded-md bg-default text-left focus:outline-none focus:ring-2 focus:ring-border-focus disabled:opacity-50"
+            className="w-48 h-full flex items-center justify-between gap-2 border border-default p-3 rounded-md bg-default text-left focus:outline-hidden focus:ring-2 focus:ring-border-focus disabled:opacity-50"
           >
             <span className="truncate">{rolesInput.length ? rolesSummary(rolesInput) : 'All roles'}</span>
             <svg className="w-4 h-4 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
