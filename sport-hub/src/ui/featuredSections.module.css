@@ -20,7 +20,7 @@
 .sectionTitle {
   font-family: var(--isa-font-family-heading);
   font-size: 1.75rem;
-  font-weight: 400;
+  font-weight: var(--isa-font-weight-semibold);
   color: var(--isa-color-text-default);
 }
 
