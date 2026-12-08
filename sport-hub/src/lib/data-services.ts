@@ -1,5 +1,14 @@
 import { revalidateTag, unstable_cache } from 'next/cache';
-import type { ContestRecord, EventMetadataRecord, ContestParticipant, AthleteParticipationRecord, UserProfileRecord, EventRecord } from './relational-types';
+import type {
+  ContestRecord,
+  ContestResult,
+  EventMetadataRecord,
+  ContestParticipant,
+  AthleteParticipationRecord,
+  UserProfileRecord,
+  EventRecord,
+  UserRecord,
+} from './relational-types';
 import {
   getAthleteParticipations as getAthleteParticipationsOptimized,
   getAllUserProfiles,
@@ -9,14 +18,30 @@ import { dynamodb, USERS_TABLE } from './dynamodb';
 import { getEvent, getContest, scanAllEventItems, isPublishedEventStatus } from './event-contest-service';
 import { MAP_CONTEST_TYPE_ENUM_TO_NAME, MAP_CONTEST_GENDER_ENUM_TO_NAME } from '@utils/consts';
 
-// Reverse lookups: name → numeric enum (for mapping new-format string values back to ContestData numbers)
-const CONTEST_GENDER_NAME_TO_ENUM: Record<string, number> = Object.fromEntries(
-  Object.entries(MAP_CONTEST_GENDER_ENUM_TO_NAME).map(([num, name]) => [name, Number(num)])
-);
-const CONTEST_TYPE_NAME_TO_ENUM: Record<string, number> = Object.fromEntries(
-  Object.entries(MAP_CONTEST_TYPE_ENUM_TO_NAME).map(([num, name]) => [name, Number(num)])
-);
-import { UserRecord } from './relational-types';
+function parseContestGender(raw: unknown): ContestGender | undefined {
+  const normalized = String(raw ?? '').trim();
+  if (normalized === 'MEN_ONLY' || normalized === 'WOMEN_ONLY' || normalized === 'MIXED') {
+    return normalized;
+  }
+  const asNum = Number(normalized);
+  if (Number.isInteger(asNum) && MAP_CONTEST_GENDER_ENUM_TO_NAME[asNum]) {
+    return MAP_CONTEST_GENDER_ENUM_TO_NAME[asNum];
+  }
+  return undefined;
+}
+
+function parseContestSize(raw: Record<string, unknown>): string | undefined {
+  const explicit = raw.contestSize;
+  if (explicit != null && String(explicit) !== '') {
+    return String(explicit);
+  }
+  const category = raw.category;
+  if (category != null && category !== '') {
+    return MAP_CONTEST_TYPE_ENUM_TO_NAME[Number(category)];
+  }
+  return undefined;
+}
+
 import { getWorldRecordsSheet, getWorldFirstsSheet } from './google-sheets';
 import { firstTitle, recordTitle } from './records-logic';
 import {
@@ -303,34 +328,7 @@ export async function getFeaturedAthletes(options?: {
 // CONTESTS AND EVENTS DATA SERVICES
 // ===========================================
 
-export interface ContestData {
-  eventId: string;
-  contestId?: string;
-  name: string;
-  startDate: string;
-  endDate?: string;
-  country: string;
-  city?: string;
-  discipline: string;
-  contestSize: string;
-  category?: number; // Old-format
-  prize: number;
-  gender: number;
-  ageCategory: string;
-  status?: 'upcoming' | 'recent' | 'live'; // TODO: Check with Dylan on adding this attribute
-  verified: boolean;
-  profileUrl?: string;
-  thumbnailUrl?: string;
-  athletes: Array<{
-    userId: string;
-    name: string;
-    surname?: string;
-    place: string;
-    points: number;
-  }>;
-}
-
-export const sortByDateRangeDesc = (a: ContestData | EventMetadataRecord, b: ContestData | EventMetadataRecord) => {
+export const sortByDateRangeDesc = (a: ContestRecord | EventMetadataRecord, b: ContestRecord | EventMetadataRecord) => {
   return new Date(b.startDate).getTime() - new Date(a.startDate).getTime();
 };
 
@@ -395,9 +393,9 @@ export async function getEventsData(): Promise<EventMetadataRecord[]> {
  * - 10-minute cache: Reduces scan frequency (was 3 min)
  * - Embedded participants: No N+1 queries for athlete data
  */
-export async function getContestsData(): Promise<ContestData[]> {
+export async function getContestsData(): Promise<ContestRecord[]> {
   const cacheKey = 'contests-data';
-  const cached = cache.get<ContestData[]>(cacheKey);
+  const cached = cache.get<ContestRecord[]>(cacheKey);
   if (cached) return cached;
 
   try {
@@ -434,13 +432,20 @@ export async function getContestsData(): Promise<ContestData[]> {
     const publishedContestRecords = contestRecords.filter(contest =>
       isPublishedEventStatus(eventRecords.get(contest.eventId)?.status)
     );
-    const contests: ContestData[] = publishedContestRecords.map(contest => {
+    const contests: ContestRecord[] = publishedContestRecords.map(contest => {
       const event = eventRecords.get(contest.eventId);
       const raw = contest as unknown as Record<string, unknown>;
+      const meta = event as unknown as Record<string, unknown> | undefined;
 
       // contestId may not be stored explicitly on form-submitted contests (only in sortKey).
       // sortKey format: "Contest:{discipline}:{contestId}"
       const contestId = contest.contestId || contest.sortKey.replace(/^Contest:[^:]+:/, '');
+      const eventName = String(meta?.eventName || meta?.name || raw.contestName || '');
+      const country = String(meta?.country || 'N/A');
+      const startDate = String(raw.startDate || raw.contestDate || meta?.startDate || '');
+      const endDate = String(raw.endDate || raw.contestDate || meta?.endDate || startDate);
+      const contestDate = String(raw.contestDate || startDate);
+      const dateSortKey = String(contest.dateSortKey || `${contestDate}#${contest.eventId}`);
 
       // New-format: written by saveEventContestRecords / updateEventScores
       // Detected by absence of 'contestDate' — a field only legacy migrated
@@ -450,74 +455,78 @@ export async function getContestsData(): Promise<ContestData[]> {
       // which would otherwise misclassify it as old-format and lose its date.
       const hasResults = Array.isArray(raw.results) && raw.results.length > 0;
       if (!('contestDate' in raw) || hasResults) {
-        const results = (raw.results as Record<string, unknown>[] | undefined) ?? [];
-        const athletes = results
+        const rawResults = (raw.results as Record<string, unknown>[] | undefined) ?? [];
+        const results: ContestResult[] = rawResults
           .slice()
           .sort((a, b) => Number(a.rank ?? 999) - Number(b.rank ?? 999))
           .map(r => ({
-            userId: String(r.id ?? ''),
+            rank: Number(r.rank ?? 0),
+            id: r.id != null ? String(r.id) : undefined,
             name: String(r.name ?? ''),
-            surname: '',
-            place: String(r.rank ?? ''),
-            points: Number(r.isaPoints ?? 0),
-            country: String(r.country ?? ''),
+            country: r.country != null ? String(r.country) : undefined,
+            isaPoints: Number(r.isaPoints ?? 0),
+            isPending: Boolean(r.isPending),
+            stats: r.stats != null ? String(r.stats) : undefined,
           }));
-        const meta = event as unknown as Record<string, unknown>;
+
         return {
           eventId: contest.eventId,
+          sortKey: contest.sortKey,
           contestId,
-          name: String(meta?.eventName || meta?.name || ''),
-          startDate: String(raw.startDate || meta?.startDate || ''),
-          endDate: String(raw.endDate || meta?.endDate || ''),
-          country: String(meta?.country || 'N/A'),
-          city: String(raw.city || meta?.city || ''),
           discipline: String(raw.discipline ?? ''),
+          startDate,
+          endDate,
+          contestDate,
+          dateSortKey,
+          country,
+          eventName,
+          city: String(raw.city || meta?.city || ''),
           prize: Number(raw.totalPrizeValue ?? raw.prize ?? 0),
-          gender: CONTEST_GENDER_NAME_TO_ENUM[String(raw.gender ?? '')] ?? 0,
+          gender: parseContestGender(raw.gender),
           ageCategory: String(raw.ageCategory ?? ''),
-          contestSize: String(raw.contestSize ?? ''),
-          category: CONTEST_TYPE_NAME_TO_ENUM[String(contest.contestSize ?? '')] ?? 0,
-          verified: true,
-          profileUrl: (meta?.profileUrl as string | undefined) || (raw.profileUrl as string | undefined) || '',
-          thumbnailUrl: (meta?.thumbnailUrl as string | undefined) || (raw.thumbnailUrl as string | undefined) || '',
-          athletes,
+          contestSize: parseContestSize(raw),
+          profileUrl: (meta?.profileUrl as string | undefined) || (raw.profileUrl as string | undefined),
+          thumbnailUrl: (meta?.thumbnailUrl as string | undefined) || (raw.thumbnailUrl as string | undefined),
+          results,
         };
       }
 
       // Old-format: written by seed/migration (contestName, contestDate, athletes)
-      // Uses raw cast since ContestRecord no longer has athletes field
       const legacyAthletes = (raw.athletes as ContestParticipant[] | undefined) ?? [];
-      const participants = legacyAthletes
+      const results: ContestResult[] = legacyAthletes
         .map((p: ContestParticipant) => {
           const points = parseFloat(p.points || '0');
+          const rank = parseInt(p.place || '0', 10);
+          const displayName = [p.name, p.surname].filter(Boolean).join(' ');
           return {
-            userId: p.userId || '',
-            name: p.name || '',
-            surname: p.surname || '',
-            place: p.place || '',
-            points: isNaN(points) ? 0 : points,
+            rank: Number.isNaN(rank) ? 0 : rank,
+            id: p.userId || undefined,
+            name: displayName,
+            isaPoints: Number.isNaN(points) ? 0 : points,
+            isPending: false,
           };
         })
-        .sort((a, b) => parseInt(a.place) - parseInt(b.place));
+        .sort((a, b) => a.rank - b.rank);
 
       return {
         eventId: contest.eventId,
+        sortKey: contest.sortKey,
         contestId,
-        name: event?.eventName || (raw.contestName as string) || '',
-        startDate: contest.contestDate || '',
-        endDate: contest.contestDate || '',
-        country: event?.country || 'N/A',
-        city: contest.city || event?.city || '',
         discipline: contest.discipline || '',
+        startDate,
+        endDate,
+        contestDate,
+        dateSortKey,
+        country,
+        eventName,
+        city: contest.city || event?.city || '',
         prize: contest.prize || 0,
-        gender: CONTEST_GENDER_NAME_TO_ENUM[String(contest.gender ?? '')] ?? 0,
+        gender: parseContestGender(contest.gender),
         ageCategory: String(raw.ageCategory ?? ''),
-        contestSize: String(raw.contestSize ?? ''),
-        category: CONTEST_TYPE_NAME_TO_ENUM[String(contest.contestSize ?? '')] ?? 0,
-        verified: true,
-        profileUrl: contest.profileUrl || '',
-        thumbnailUrl: contest.thumbnailUrl || '',
-        athletes: participants
+        contestSize: parseContestSize(raw),
+        profileUrl: contest.profileUrl,
+        thumbnailUrl: contest.thumbnailUrl,
+        results,
       };
     });
 
@@ -743,13 +752,13 @@ export async function searchAthletes(query: string): Promise<AthleteRanking[]> {
   );
 }
 
-export async function searchContests(query: string): Promise<ContestData[]> {
+export async function searchContests(query: string): Promise<ContestRecord[]> {
   const contests = await getContestsData();
   const searchTerm = query.toLowerCase();
 
   return contests.filter(contest =>
-    contest.name.toLowerCase().includes(searchTerm) ||
-    contest.country.toLowerCase().includes(searchTerm) ||
+    (contest.eventName ?? '').toLowerCase().includes(searchTerm) ||
+    (contest.country ?? '').toLowerCase().includes(searchTerm) ||
     contest.city?.toLowerCase().includes(searchTerm)
   );
 }

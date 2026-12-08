@@ -132,16 +132,14 @@ export default async function EventPage({ params, searchParams }: EventPageProps
     );
   }
 
-  // Fall through to old-format events (flat ContestData list — pre-migration records)
+  // Fall through to old-format events (aggregated Contest records — pre-Metadata events)
   const contests = await getContestsData();
   const oldEvent = contests.find(c => c.eventId === decodedEventId);
 
   if (oldEvent) {
     console.log("OLD EVENT");
-    const sortedParticipants = [...oldEvent.athletes].sort((a, b) => {
-      const placeA = parseInt(a.place) || 999;
-      const placeB = parseInt(b.place) || 999;
-      return placeA - placeB;
+    const sortedParticipants = [...oldEvent.results].sort((a, b) => {
+      return (a.rank || 999) - (b.rank || 999);
     });
 
     return (
@@ -178,19 +176,23 @@ export default async function EventPage({ params, searchParams }: EventPageProps
                   <tbody>
                     {sortedParticipants.map((participant, index) => (
                       <tr key={index} className="border-b hover:bg-subtle">
-                        <td className="p-3 font-semibold">{participant.place}</td>
+                        <td className="p-3 font-semibold">{participant.rank}</td>
                         <td className="p-3">
-                          <Link
-                            href={`/athlete/${participant.userId}`}
-                            className="text-link hover:underline"
-                          >
-                            {participant.name}
-                          </Link>
+                          {participant.id ? (
+                            <Link
+                              href={`/athlete/${participant.id}`}
+                              className="text-link hover:underline"
+                            >
+                              {participant.name}
+                            </Link>
+                          ) : (
+                            participant.name
+                          )}
                         </td>
                         <td className="p-3 text-right">
-                          {isNaN(participant.points) || participant.points === undefined
+                          {participant.isaPoints === undefined
                             ? '-'
-                            : participant.points}
+                            : participant.isaPoints}
                         </td>
                       </tr>
                     ))}

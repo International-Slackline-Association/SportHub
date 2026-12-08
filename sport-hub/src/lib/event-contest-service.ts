@@ -258,14 +258,25 @@ export function getContestSortKey({ discipline, contestId }: ContestFormValues |
 }
 
 export function transformContestFormToRecord(contestForm: ContestFormValues, eventId: string, contestIndex: number): ContestRecord {
-  const { contestId, discipline, startDate, endDate, results = [] } = contestForm;
+  const {
+    contestId,
+    discipline,
+    startDate,
+    endDate,
+    results = [],
+    gender,
+    ageCategory,
+    judgingSystem,
+    contestSize,
+    totalPrizeValue,
+    judges,
+  } = contestForm;
 
   const normalizedStartDate = startDate || '';
   const normalizedEndDate = endDate || normalizedStartDate;
   const contestDate = normalizedEndDate || normalizedStartDate;
 
   return {
-    ...contestForm,
     eventId,
     sortKey: getContestSortKey(contestForm),
     contestId,
@@ -275,6 +286,12 @@ export function transformContestFormToRecord(contestForm: ContestFormValues, eve
     contestDate,
     dateSortKey: `${contestDate}#${eventId}`,
     discipline,
+    gender: gender as ContestGender,
+    ageCategory,
+    judgingSystem,
+    contestSize,
+    prize: totalPrizeValue,
+    judges,
     results,
   };
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ContestData } from "@lib/data-services";
+import { ContestRecord } from "@lib/relational-types";
 import Image from 'next/image';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { Discipline } from '@ui/Badge';
@@ -9,7 +9,7 @@ import sectionStyles from '@ui/featuredSections.module.css';
 import { Button } from '@slacklineinternational/onsight/react';
 import styles from '../../app/components/styles.module.css';
 export interface FeaturedEventCardProps {
-  event: ContestData;
+  event: ContestRecord;
 }
 
 export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
@@ -17,7 +17,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
     country,
     eventId,
     discipline,
-    name,
+    eventName,
     thumbnailUrl,
     gender,
   } = event;
@@ -28,7 +28,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
       media={
         <div className={styles.imageWrapper}>
           <Image
-            alt={name}
+            alt={eventName ?? ''}
             fill
             src={thumbnailUrl || ''}
             style={{ objectFit: 'contain' }}
@@ -37,7 +37,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
       }
     >
       <div className="stack gap-2 items-center">
-        <h3>{name}</h3>
+        <h3>{eventName}</h3>
         {country && (
           <CountryFlag country={country} size={16} />
         )}
@@ -54,7 +54,7 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
   );
 };
 
-export const FeaturedEventSection = ({ events }: { events: ContestData[] }) => {
+export const FeaturedEventSection = ({ events }: { events: ContestRecord[] }) => {
   return (
     <section className={sectionStyles.section}>
       <h2 className={sectionStyles.sectionTitle}>Featured Competitions</h2>

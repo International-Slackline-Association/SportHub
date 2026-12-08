@@ -180,9 +180,13 @@ export interface ContestRecord extends EventTableRecord {
 
   // Location
   city?: string;
+  /** Denormalized from event Metadata when contests are listed in aggregate. */
+  country?: string;
+  /** Denormalized event title for listings (Metadata.eventName). */
+  eventName?: string;
 
   // Contest metadata
-  gender?: string;         // "MEN_ONLY" | "WOMEN_ONLY" | "MIXED"
+  gender?: ContestGender;
   ageCategory?: string;    // e.g. "ALL"
   contestSize?: string;    // "WORLD_CHAMPIONSHIP" | "WORLD_CUP" | "MASTERS" | "GRAND_SLAM" | "OPEN" | "CHALLENGE"
   prize?: number;
