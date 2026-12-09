@@ -23,3 +23,16 @@ export const kebabCaseToTitleCase = (text: string) =>
 
 export const textToTitleCase = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+
+/** Lowercase and strip accents/diacritics for flexible text search (é → e, ñ → n). */
+export function normalizeForSearch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase();
+}
+
+export function searchIncludes(haystack: string, needle: string): boolean {
+  if (!needle.trim()) return true;
+  return normalizeForSearch(haystack).includes(normalizeForSearch(needle));
+}

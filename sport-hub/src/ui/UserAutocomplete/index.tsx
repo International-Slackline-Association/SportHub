@@ -6,8 +6,10 @@ import { useQuery } from '@tanstack/react-query';
 import { getIn, useFormikContext } from 'formik';
 import FormikAutocomplete from '@ui/Form/FormikAutocomplete';
 import { UserProfileRecord } from '@lib/relational-types';
+import { searchIncludes } from '@utils/strings';
 
-const createUserLabel = (user: UserProfileRecord) => `${user.name} ${user.surname} | ${user.userId}`.toLocaleLowerCase();
+const createUserLabel = (user: UserProfileRecord) =>
+  `${user.name ?? ''} ${user.surname ?? ''} | ${user.userId}`.trim();
 
 type Props = {
   /** Formik path of an object holding the selected user's `id` (`userId` for judges) and `name`. */
@@ -60,7 +62,7 @@ export default function UserAutocomplete<TFormValues>({
   // search term changes — not on every Formik re-render of sibling rows.
   const users = useMemo(
     () => allUsers?.filter((user: UserProfileRecord) =>
-      createUserLabel(user).includes(debouncedUserName.toLowerCase())
+      searchIncludes(createUserLabel(user), debouncedUserName)
     ),
     [allUsers, debouncedUserName]
   );

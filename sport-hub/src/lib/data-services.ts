@@ -18,6 +18,7 @@ import {
 import { dynamodb, USERS_TABLE } from './dynamodb';
 import { getEvent, getContest, scanAllEventItems, isPublishedEventStatus } from './event-contest-service';
 import { MAP_CONTEST_TYPE_ENUM_TO_NAME, MAP_CONTEST_GENDER_ENUM_TO_NAME } from '@utils/consts';
+import { searchIncludes } from '@utils/strings';
 
 function parseContestGender(raw: unknown): ContestGender | undefined {
   const normalized = String(raw ?? '').trim();
@@ -792,11 +793,10 @@ export async function getAthleteWorldFirsts(athleteId: string): Promise<WorldFir
 
 export async function searchAthletes(query: string): Promise<AthleteRanking[]> {
   const rankings = await getRankingsData();
-  const searchTerm = query.toLowerCase();
 
   return rankings.filter(athlete =>
-    athlete.name.toLowerCase().includes(searchTerm) ||
-    athlete.country.toLowerCase().includes(searchTerm)
+    searchIncludes(athlete.fullName || `${athlete.name} ${athlete.surname ?? ''}`, query) ||
+    searchIncludes(athlete.country, query)
   );
 }
 
