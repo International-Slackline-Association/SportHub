@@ -13,6 +13,7 @@ export default function UserMenu() {
   const { data: session, status } = useSession()
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLElement>(null)
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -25,6 +26,26 @@ export default function UserMenu() {
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside)
       return () => document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isOpen])
+
+  // Close menu on Escape and return focus to the toggle button
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+      ) {
+        return
+      }
+      setIsOpen(false)
+      toggleRef.current?.focus()
+    }
+
+    if (isOpen) {
+      document.addEventListener("keydown", handleEscape)
+      return () => document.removeEventListener("keydown", handleEscape)
     }
   }, [isOpen])
 
@@ -50,6 +71,7 @@ export default function UserMenu() {
   return (
     <div className={styles.userMenuRelative} ref={menuRef}>
       <Button
+        ref={toggleRef}
         onClick={() => setIsOpen(!isOpen)}
         className={styles.userMenuButton}
         aria-expanded={isOpen}
