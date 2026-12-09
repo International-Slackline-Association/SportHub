@@ -5,8 +5,9 @@ import { FeaturedAthleteCard } from '@ui/FeaturedAthleteCard';
 import FeaturedContestCard from './components/FeaturedContestCard';
 import styles from '@ui/featuredSections.module.css';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
+import { pickDistinct } from '@utils/featured';
 import { DisciplineHeroSection } from './components/DisciplineHeroSection';
-import { ContestData, getContestsData, getFeaturedAthletes } from '@lib/data-services';
+import { getContestsData, getFeaturedAthletes } from '@lib/data-services';
 
 
 const getFeaturedContests = async () => {
@@ -20,23 +21,8 @@ const getFeaturedContests = async () => {
         return isWorldTier && isRecent && hasProfileImage;
       });
 
-  const randomIndex = () => Math.floor(Math.random() * featuredComps.length);
-
-  // Avoid selecting contests from the same event
-  let selectedComps: ContestData[];
-  let hasDuplicateEvent;
-  do {
-    selectedComps = [
-      featuredComps[randomIndex()],
-      featuredComps[randomIndex()],
-      featuredComps[randomIndex()],
-    ];
-    hasDuplicateEvent = selectedComps.some((comp, index) => {
-      return selectedComps.findIndex(c => c.eventId === comp.eventId) !== index;
-    });
-  } while (hasDuplicateEvent);
-
-  return selectedComps;
+  // Up to three contests, never two from the same event
+  return pickDistinct(featuredComps, comp => comp.eventId);
 };
 
 export default async function Home() {
@@ -64,6 +50,7 @@ export default async function Home() {
       <DisciplineHeroSection />
 
       {/* Featured Contests Section */}
+      {featuredContestsData.length > 0 && (
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Featured Competitions</h2>
@@ -81,6 +68,7 @@ export default async function Home() {
           ))}
         </FeaturedCardGrid>
       </section>
+      )}
 
       {/* Featured Athletes Section */}
       <section className={styles.section}>
