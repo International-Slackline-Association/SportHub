@@ -4,7 +4,7 @@ import { Alert, Spinner, Tooltip } from '@slacklineinternational/onsight/react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { AthleteRanking } from '@lib/data-services';
 import Table from '@ui/Table';
-import { ageCategoryFilterFn } from '@ui/Table/TableFilterFields';
+import { accentInsensitiveTextFilterFn, ageCategoryFilterFn } from '@ui/Table/TableFilterFields';
 import { useClientMediaQuery } from '@utils/useClientMediaQuery';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -70,6 +70,7 @@ const columns = [
     enableSorting: false,
     header: 'Name',
     cell: info => <NameCell athlete={info.row.original} />,
+    filterFn: accentInsensitiveTextFilterFn,
     meta: { filterVariant: 'text', filterPlaceholder: 'Enter athlete name' },
   }),
   columnHelper.accessor('age', {
