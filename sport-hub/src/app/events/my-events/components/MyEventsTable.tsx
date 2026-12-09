@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { submitEventForApproval, withdrawEventFromApproval } from "../../submit/actions";
-import { COUNTRIES, countryDisplayName } from "@utils/countries";
+import { countryDisplayName } from "@utils/countries";
 import { formatDate, formatDateRangeShort } from "@utils/dates";
 import { Badge, Button, EmptyState, Table, type BadgeCategoryColor, type BadgeStatusColor } from '@slacklineinternational/onsight/react';
 import { Discipline } from "@ui/Badge";

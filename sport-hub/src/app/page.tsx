@@ -6,7 +6,8 @@ import FeaturedContestCard from './components/FeaturedContestCard';
 import styles from '@ui/featuredSections.module.css';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { DisciplineHeroSection } from './components/DisciplineHeroSection';
-import { ContestData, getContestsData, getFeaturedAthletes } from '@lib/data-services';
+import { getContestsData, getFeaturedAthletes } from '@lib/data-services';
+import { ContestRecord } from '@lib/relational-types';
 
 
 const getFeaturedContests = async () => {
@@ -23,7 +24,7 @@ const getFeaturedContests = async () => {
   const randomIndex = () => Math.floor(Math.random() * featuredComps.length);
 
   // Avoid selecting contests from the same event
-  let selectedComps: ContestData[];
+  let selectedComps: ContestRecord[];
   let hasDuplicateEvent;
   do {
     selectedComps = [

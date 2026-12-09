@@ -57,18 +57,6 @@ type EventDetailsCardProps = {
   event: EventLike;
 };
 
-// TODO: Use these utility functions when implementing full event details
-// const formatPrizeEUR = (value: unknown): string => {
-// 	if (value === null || value === undefined || value === '') return '';
-// 	const num = typeof value === 'string' ? Number(value) : (value as number);
-// 	if (typeof num !== 'number' || Number.isNaN(num)) return String(value ?? '');
-// 	try {
-// 		return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR' }).format(num);
-// 	} catch {
-// 		return String(num);
-// 	}
-// };
-
 export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 	const {
 		startDate,
@@ -115,19 +103,6 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 							) : "None"
 						} 
 					/>
-					{/* <LabelValuePair label="Total Winning Points Awarded" value={prize != null && prize !== 0 ? `${Number(prize).toLocaleString()} pts` : undefined} />
-					<div className="col-span-full">
-						<LabelValuePair
-							label="Discipline(s)"
-							value={(
-								<>
-									{disciplineList.map((d, i) => (
-										<Discipline key={`${d}-${i}`} variant={d} />
-									))}
-								</>
-							)}
-						/>
-					</div> */}
 				</div>
 				{!!youtubeId &&
 					<Image

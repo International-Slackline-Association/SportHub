@@ -5,13 +5,13 @@ import { Discipline } from '@ui/Badge';
 import { LocationIcon, CalendarIcon } from '@ui/Icons';
 import styles from './styles.module.css';
 import { countryDisplayName } from '@utils/countries';
-import { ContestData } from '@lib/data-services';
+import { ContestRecord } from '@lib/relational-types';
 import StackedMediaCard from '@ui/StackedMediaCard';
 import { cn } from '@utils/cn';
 import { formatDateRange } from '@utils/dates';
 
 interface FeaturedContestCardProps {
-  contest: ContestData;
+  contest: ContestRecord;
 }
 
 const StatusBadgeColors: Record<string, BadgeCategoryColor | BadgeStatusColor> = {
@@ -27,13 +27,14 @@ const StatusBadgeColors: Record<string, BadgeCategoryColor | BadgeStatusColor> =
 const FeaturedContestCard = ({ contest }: FeaturedContestCardProps) => {
   const {
     eventId,
-    name,
+    eventName,
     startDate,
     endDate,
     country,
     city,
     discipline,
     thumbnailUrl,
+    gender,
   } = contest;
 
   const startDateObj = new Date(startDate);
@@ -57,7 +58,7 @@ const FeaturedContestCard = ({ contest }: FeaturedContestCardProps) => {
       media={thumbnailUrl && (
         <div className={styles.imageWrapper}>
           <Image
-            alt={name}
+            alt={eventName ?? ''}
             fill
             src={thumbnailUrl}
             style={{ objectFit: 'contain' }}
@@ -69,21 +70,21 @@ const FeaturedContestCard = ({ contest }: FeaturedContestCardProps) => {
     >
       <div className={cn(styles.content, 'px-4')}>
         <div className={styles.titleRow}>
-          <h3 className={styles.name}>{name}</h3>
+          <h3 className={styles.name}>{eventName}</h3>
           <Badge color={StatusBadgeColors[status]}>
             {status}
           </Badge>
         </div>
         <div className={styles.metaItem}>
           <LocationIcon size={14} />
-          <span>{city}, {countryDisplayName(country)}</span>
+          <span>{city}, {countryDisplayName(country ?? '')}</span>
         </div>
         <div className={styles.metaItem}>
           <CalendarIcon size={14} />
           <span>{formatDateRange(startDateObj, endDateObj)}</span>
         </div>
         <div className={styles.statsRow}>
-          <Discipline variant={discipline} />
+          <Discipline variant={discipline} gender={gender} />
         </div>
         <Button
           as={Link}
