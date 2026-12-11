@@ -37,8 +37,9 @@ declare module "@tanstack/react-table" {
     /** Optional class on the filter control (e.g. flex grow for a text filter). */
     filterClassName?: string;
     /**
-     * Preferred width of the column as CSS, such as "12rem" or "30%". Passed to the Onsight Table.
-     * A preference, not an exact size: the browser may give the column more or less room.
+     * Width of the column as CSS, such as "12rem" or "30%". Passed to the Onsight Table.
+     * A length is also applied as min-width, so the column is never narrower; the table scrolls instead.
+     * A percentage is only a preference, because browsers ignore a percentage min-width on table cells.
      * Not TanStack's `size`, which this table uses (size: 0) to hide filter-only columns.
      */
     width?: string;
@@ -68,6 +69,8 @@ const PAGE_SIZES = [10, 50, 100, 1000];
 
 const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClassName }: TableProps<TData>) => {
   const pageSizeId = useId();
+  // Scopes the column min-width rules to this table.
+  const tableClass = `table-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
     options?.initialState?.columnFilters ?? []
   );
@@ -149,6 +152,13 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
       },
     };
   });
+  // Auto table layout ignores `width` once the content is wider than the container, and the Onsight
+  // Table has no per-column style hook, so add the min-width with a rule on the header cell.
+  const minWidthRules = columns
+    .map(({ width }, index) => width && !width.includes("%")
+      ? `.${tableClass} > thead > tr > :nth-child(${index + 1}) { min-width: ${width}; }`
+      : "")
+    .join("");
   const sort = sorting[0] ? { key: sorting[0].id, direction: sorting[0].desc ? "descending" as const : "ascending" as const } : undefined;
   const onSortChange = (next: { key: string; direction: "ascending" | "descending" }) => {
     table.setSorting([{ id: next.key, desc: next.direction === "descending" }]);
@@ -158,7 +168,9 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
   return (
     <div className="w-full min-w-0 flex flex-col gap-4">
       <TableFilters extraFilters={extraFilters} table={table} label={title ? `Filter ${title}` : "Filter the table"} />
+      {minWidthRules && <style>{minWidthRules}</style>}
       <DataTable
+        className={tableClass}
         aria-label={title ? undefined : label}
         caption={title}
         columns={columns}
