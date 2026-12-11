@@ -45,8 +45,8 @@ importers:
         specifier: ^1.6.9
         version: 1.6.9(react@19.3.1)
       '@slacklineinternational/onsight':
-        specifier: 0.25.0
-        version: 0.25.0(react@19.3.1)
+        specifier: 0.25.1
+        version: 0.25.1(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.90.9
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -762,8 +762,8 @@ packages:
     peerDependencies:
       react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@slacklineinternational/onsight@0.25.0':
-    resolution: {integrity: sha512-3n3gvExk7PqTys3/qsYFdLcHoRMQGn4hV/bxYwyhP2AkSbklY25LopIrdX2yOfKL2CZwjdidpj65EAmV0tqcgQ==}
+  '@slacklineinternational/onsight@0.25.1':
+    resolution: {integrity: sha512-rmezDRV7COdOKrHzcu1+qhaain+CP2KywQAXe3+CPNpVANN8hoxTqwttRrRHhYhNehcNJWAYc10duPcN+6l5XQ==}
     engines: {node: '>=18'}
     hasBin: true
     peerDependencies:
@@ -3412,7 +3412,7 @@ snapshots:
       '@sankyu/circle-flags-core': 1.7.1
       react: 19.3.1
 
-  '@slacklineinternational/onsight@0.25.0(react@19.3.1)':
+  '@slacklineinternational/onsight@0.25.1(react@19.3.1)':
     optionalDependencies:
       react: 19.3.1
 
