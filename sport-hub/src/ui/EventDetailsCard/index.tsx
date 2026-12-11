@@ -91,7 +91,7 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 	return (
     <StackedMediaCard
 			className={styles.eventDetailsCard}
-      media={<ProfileMediaLinks name={name || ""} profileImage={profileUrl || missingImageSrc} isSquare links={links} />}
+      media={<ProfileMediaLinks name={name || ""} profileImage={profileUrl || missingImageSrc} fallbackImage={missingImageSrc} isSquare links={links} />}
       desktopDirection="horizontal"
 			mobileDirection="vertical"
     >
