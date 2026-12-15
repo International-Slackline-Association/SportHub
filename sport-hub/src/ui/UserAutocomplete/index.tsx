@@ -1,10 +1,10 @@
 'use client';
-import { Alert } from '@slacklineinternational/onsight/react';
+import { Alert, Badge } from '@slacklineinternational/onsight/react';
 
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getIn, useFormikContext } from 'formik';
-import FormikAutocomplete from '@ui/Form/FormikAutocomplete';
+import FormikAutocomplete, { FormikAutocompleteProps } from '@ui/Form/FormikAutocomplete';
 import { UserProfileRecord } from '@lib/relational-types';
 import { searchIncludes } from '@utils/strings';
 
@@ -67,21 +67,6 @@ export default function UserAutocomplete<TFormValues>({
     [allUsers, debouncedUserName]
   );
 
-  // When readOnlyIfSet and the entry already has an id, show a profile link — no query needed
-  if (isReadOnly) {
-    return (
-      <div className="stack gap-1">
-        <span className="text-xs text-muted">Name</span>
-        <a
-          href={`/athlete/${formikValueUserId}`}
-          className="text-sm px-2 py-1.5 border border-default rounded bg-subtle text-link hover:underline min-w-32 inline-block"
-        >
-          {currentFormValueUserName || formikValueUserId}
-        </a>
-      </div>
-    );
-  }
-
   const userOptions = users?.map(({ name, surname, userId }: UserProfileRecord) => {
     const displayName = [name, surname].filter(Boolean).join(' ') || userId;
     return { label: `${displayName} | ${userId}`, value: userId };
@@ -89,12 +74,36 @@ export default function UserAutocomplete<TFormValues>({
 
   const currentUser = users?.find((user: UserProfileRecord) => user.userId === formikValueUserId);
   const isUnknownUser = formikValueUserId == "" && currentFormValueUserName != "";
+  const isPendingUser = !currentUser && currentFormValueUserName != "";
 
   let caption = "";
   if (isUnknownUser) {
     caption = "Unknown user";
   } else if (formikValueUserId) {
     caption = `UserID: ${formikValueUserId}`;
+  }
+
+  // When readOnlyIfSet and the entry already has an id, show a profile link — no query needed
+  if (isReadOnly) {
+    return (
+      <div className="stack gap-1">
+        <span className="isa-label">Name</span>
+        {isPendingUser ? (
+          <span className="isa-input min-w-32 bg-subtle">
+            {currentFormValueUserName} <Badge>New</Badge>
+          </span>
+        ) : (
+          <a
+            href={`/athlete/${formikValueUserId}`}
+            className="isa-input min-w-32 bg-subtle text-link underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {currentFormValueUserName || formikValueUserId}
+          </a>
+        )}
+      </div>
+    );
   }
 
   if (isError) {
