@@ -9,7 +9,7 @@ SportHub has one kind of account. What an account may do beyond the public site 
 | Role | Responsible for | Admin pages |
 |---|---|---|
 | *(none)* | Normal user: edit own profile, submit record/first claims, submit events as an organizer (user type *organizer*) | none |
-| **Event Manager** | Events, competitions and results | Submit Event, Event Approval, Score Review |
+| **Event Manager** | Events, competitions and results | Event Approval, Score Review (new events are created from **My Events** in the user menu) |
 | **Record Manager** | World records and firsts | Records review queue, Modify Records / Firsts / Categories, Import review, Export CSV |
 | **User Manager** | User accounts | Manage Users, Duplicate Accounts |
 | **General Admin** | Everything | All of the above |
