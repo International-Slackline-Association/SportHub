@@ -16,7 +16,7 @@ import type {
 } from './relational-types';
 import type { ContestFormValues, EventFormValues } from 'src/app/events/submit/types';
 import type { EventStatus } from 'src/app/events/my-events/page';
-import { MAP_CONTEST_GENDER_ENUM_TO_NAME, MAP_CONTEST_TYPE_ENUM_TO_NAME } from '@utils/consts';
+import { sortContests } from '@utils/contests';
 
 /********************************************************************************
  * 
@@ -163,20 +163,6 @@ export async function updateEvent(
 export async function putEventItem(record: Record<string, unknown>): Promise<void> {
   await dynamodb.putItem(EVENTS_TABLE, record);
 }
-
-const contestSizeOrder = Object.values(MAP_CONTEST_TYPE_ENUM_TO_NAME);
-const getContestSizeIndex = ({ contestSize }: ContestRecord) => contestSizeOrder.indexOf(contestSize as ContestType);
-const genderOrder = Object.values(MAP_CONTEST_GENDER_ENUM_TO_NAME).reverse();
-const getGenderIndex = ({ gender }: ContestRecord) => genderOrder.indexOf(gender as ContestGender);
-
-const sortContests = (a: ContestRecord, b: ContestRecord) => {
-  const contestSizeDiff = getContestSizeIndex(a) - getContestSizeIndex(b);
-  if (contestSizeDiff !== 0) {
-    return contestSizeDiff;
-  }
-
-  return getGenderIndex(a) - getGenderIndex(b);
-};
 
 /**
  * Get assembled event (metadata + sorted Contest records)
