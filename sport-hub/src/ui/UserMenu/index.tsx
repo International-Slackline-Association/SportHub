@@ -96,16 +96,6 @@ export default function UserMenu() {
             My Claims
           </Link>
 
-          {roleHasPermission(session.user.roles, 'admin:access') && (
-            <a
-              href="/admin"
-              className={styles.userMenuDropdownLink}
-              onClick={() => setIsOpen(false)}
-            >
-              Admin Panel
-            </a>
-          )}
-
           {(roleHasPermission(session.user.roles, 'events:create') || session.user.userSubTypes?.includes('organizer')) && (
             <Link
               href="/events/my-events"
@@ -114,6 +104,16 @@ export default function UserMenu() {
             >
               My Events
             </Link>
+          )}
+
+          {roleHasPermission(session.user.roles, 'admin:access') && (
+            <a
+              href="/admin"
+              className={styles.userMenuDropdownLink}
+              onClick={() => setIsOpen(false)}
+            >
+              Admin Panel
+            </a>
           )}
 
           <button
