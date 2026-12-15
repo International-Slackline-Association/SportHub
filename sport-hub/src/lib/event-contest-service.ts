@@ -16,6 +16,7 @@ import type {
 } from './relational-types';
 import type { ContestFormValues, EventFormValues } from 'src/app/events/submit/types';
 import type { EventStatus } from 'src/app/events/my-events/page';
+import { sortContests } from '@utils/contests';
 
 /********************************************************************************
  * 
@@ -192,9 +193,7 @@ export async function getAssembledEvent(
     const contests = (isLegacyEventId
       ? allContests.filter((c) => c.city?.toLowerCase() === metadata.city?.toLowerCase())
       : allContests
-    ).sort(
-      (a, b) => (a.contestIndex || 0) - (b.contestIndex || 0)
-    );
+    ).sort(sortContests);
 
     return { success: true, event: { ...metadataOnly, contests } };
   } catch (error) {
@@ -260,14 +259,25 @@ export function getContestSortKey({ discipline, contestId }: ContestFormValues |
 }
 
 export function transformContestFormToRecord(contestForm: ContestFormValues, eventId: string, contestIndex: number): ContestRecord {
-  const { contestId, discipline, startDate, endDate, results = [] } = contestForm;
+  const {
+    contestId,
+    discipline,
+    startDate,
+    endDate,
+    results = [],
+    gender,
+    ageCategory,
+    judgingSystem,
+    contestSize,
+    totalPrizeValue,
+    judges,
+  } = contestForm;
 
   const normalizedStartDate = startDate || '';
   const normalizedEndDate = endDate || normalizedStartDate;
   const contestDate = normalizedEndDate || normalizedStartDate;
 
   return {
-    ...contestForm,
     eventId,
     sortKey: getContestSortKey(contestForm),
     contestId,
@@ -277,6 +287,12 @@ export function transformContestFormToRecord(contestForm: ContestFormValues, eve
     contestDate,
     dateSortKey: `${contestDate}#${eventId}`,
     discipline,
+    gender: gender as ContestGender,
+    ageCategory,
+    judgingSystem,
+    contestSize,
+    prize: totalPrizeValue,
+    judges,
     results,
   };
 }
