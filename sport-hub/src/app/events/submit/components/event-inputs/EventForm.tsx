@@ -1,7 +1,7 @@
 'use client';
 import { Alert } from '@slacklineinternational/onsight/react';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormikContext } from 'formik';
 import {
   FormikTextField,
@@ -55,8 +55,40 @@ const CollapsibleSection = ({
   );
 };
 
+type DateField = 'startDate' | 'endDate';
+const DATE_FIELDS: DateField[] = ['startDate', 'endDate'];
+
+/**
+ * Keeps contest dates in step with the event dates while the organizer has not
+ * changed them: a contest date that is empty or still equal to the previous
+ * event date follows the new event date. Dates edited by hand are left alone.
+ */
+const useSyncContestDatesWithEvent = () => {
+  const { values, setFieldValue } = useFormikContext<EventSubmissionFormValues>();
+  const { startDate, endDate } = values.event;
+  const previousEventDates = useRef({ startDate, endDate });
+
+  useEffect(() => {
+    const eventDates = { startDate, endDate };
+    DATE_FIELDS.forEach((field) => {
+      const previous = previousEventDates.current[field];
+      const next = eventDates[field];
+      if (previous === next) return;
+
+      values.contests.forEach((contest, idx) => {
+        const isUntouchedContestDate = !contest[field] || contest[field] === previous;
+        if (isUntouchedContestDate) {
+          setFieldValue(`contests[${idx}].${field}`, next);
+        }
+      });
+      previousEventDates.current[field] = next;
+    });
+  }, [startDate, endDate, values.contests, setFieldValue]);
+};
+
 export default function EventForm({ canEditOrganizer = false }: { canEditOrganizer?: boolean }) {
   const { errors, values } = useFormikContext<EventSubmissionFormValues>();
+  useSyncContestDatesWithEvent();
   const isError = Object.keys(errors.event || {}).length > 0;
 
   return (
