@@ -31,7 +31,7 @@ import {
 } from '@lib/event-submission';
 import { roleHasPermission } from 'src/types/rbac';
 import { notifyEventManagers } from '@lib/events-notifications';
-import { applyOrganizerChange } from '@lib/event-organizer';
+import { mergeEventEdit } from '@lib/event-organizer';
 
 /**
  * Save event to DynamoDB
@@ -237,15 +237,13 @@ export async function updateEvent(eventId: string, values: EventSubmissionFormVa
       }
     }
 
-    const { event: { organizer, ...event } } = values;
     const isAdmin = roleHasPermission(session?.user?.roles, 'events:edit');
     const contests = withServerPoints(values.contests, isAdmin);
 
     // Strip assembled contests field before writing Metadata record
     const { contests: previousContests = [], ...existingMetadata } = existingEvent;
     const updatedEvent = {
-      ...applyOrganizerChange(existingMetadata, organizer, isAdmin),
-      ...event,
+      ...mergeEventEdit(existingMetadata, values.event, isAdmin),
       disciplines: [...new Set(contests.map(c => c.discipline))],
       updatedAt: new Date().toISOString(),
     };
