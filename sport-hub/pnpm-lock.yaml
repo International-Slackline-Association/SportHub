@@ -68,9 +68,6 @@ importers:
       formik:
         specifier: ^2.4.6
         version: 2.4.9(@types/react@19.3.3)(react@19.3.1)
-      google:
-        specifier: link:next/font/google
-        version: link:next/font/google
       next:
         specifier: ~15.5.29
         version: 15.5.29(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
