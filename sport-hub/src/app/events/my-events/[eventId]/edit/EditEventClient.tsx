@@ -6,11 +6,13 @@ import { Alert, Button, Tabs } from '@slacklineinternational/onsight/react';
 import EventForm from '../../../submit/components/event-inputs/EventForm';
 import {
   initialEventValues,
+  eventDraftValidationSchema,
   eventSubmissionValidationSchema,
+  firstValidationError,
   EventSubmissionFormValues,
 } from '../../../submit/types';
 import styles from '../../../submit/components/styles.module.css';
-import { updateEvent } from '../../../submit/actions';
+import { submitEventForApproval, updateEvent } from '../../../submit/actions';
 import { cn } from '@utils/cn';
 import TabbedContestForms from '../../../submit/components/contest-inputs/TabbedContestForms';
 import { ReviewEventForm } from '../../../submit/components/ReviewEventForm';
@@ -22,29 +24,80 @@ type Props = {
   eventId: string;
   initialValues: EventSubmissionFormValues;
   canEditOrganizer?: boolean;
+  /** Drafts can be saved half-finished and submitted from here. */
+  isDraft?: boolean;
+  initialStep?: Step;
 };
 
-export default function EditEventClient({ eventId, initialValues, canEditOrganizer = false }: Props) {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [saved, setSaved] = useState(false);
-  const [hasValidated, setHasValidated] = useState(false);
+type SavedState = 'changes' | 'submitted';
 
-  const handleSubmit = (
+export default function EditEventClient({ eventId, initialValues, canEditOrganizer = false, isDraft = false, initialStep = 'EVENT' }: Props) {
+  const [currentStep, setCurrentStep] = useState(Math.max(0, stepOrder.indexOf(initialStep)));
+  const [saved, setSaved] = useState<SavedState | null>(null);
+  const [hasValidated, setHasValidated] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
+
+  // Saves the form; a draft is then submitted for approval in the same click
+  const handleSubmit = async (
     values: EventSubmissionFormValues,
     { setSubmitting }: { setSubmitting: (b: boolean) => void }
-  ) =>
-    updateEvent(eventId, values).then((result) => {
+  ) => {
+    setSaveError(null);
+    setDraftSaved(false);
+    try {
+      const result = await updateEvent(eventId, values);
       if (!result.success) {
-        alert(result.error || 'Failed to save changes. Please try again.');
+        setSaveError(result.error || 'Failed to save changes. Please try again.');
         return;
       }
-      setSaved(true);
-    }).catch((error) => {
+      if (isDraft) {
+        const submitted = await submitEventForApproval(eventId);
+        if (!submitted.success) {
+          setSaveError(submitted.error || 'Your changes were saved, but submitting failed. Please try again.');
+          return;
+        }
+      }
+      setSaved(isDraft ? 'submitted' : 'changes');
+    } catch (error) {
       console.error('Error updating event:', error);
-      alert('Failed to save changes. Please try again.');
-    }).finally(() => {
+      setSaveError('Failed to save changes. Please try again.');
+    } finally {
       setSubmitting(false);
-    });
+    }
+  };
+
+  const handleSaveDraft = async (
+    values: EventSubmissionFormValues,
+    setFieldTouched: (field: string, touched: boolean, validate?: boolean) => void,
+    resetForm: (state: { values: EventSubmissionFormValues }) => void,
+  ) => {
+    setSaveError(null);
+    setDraftSaved(false);
+    const draftError = await firstValidationError(eventDraftValidationSchema, values);
+    if (draftError) {
+      setFieldTouched('event.eventName', true, false);
+      setSaveError(`Can't save the draft yet: ${draftError}`);
+      return;
+    }
+    setSavingDraft(true);
+    try {
+      const result = await updateEvent(eventId, values);
+      if (!result.success) {
+        setSaveError(result.error || 'Failed to save the draft. Please try again.');
+        return;
+      }
+      // The saved values are the new baseline, so "Save Draft" greys out until the next change
+      resetForm({ values });
+      setDraftSaved(true);
+    } catch (error) {
+      console.error('Error saving draft:', error);
+      setSaveError('Failed to save the draft. Please try again.');
+    } finally {
+      setSavingDraft(false);
+    }
+  };
 
   const activeTab = stepOrder[currentStep];
   const isFirstStep = currentStep === 0;
@@ -54,16 +107,24 @@ export default function EditEventClient({ eventId, initialValues, canEditOrganiz
     return (
       <div className="stack gap-6 items-start">
         <div className="stack gap-2">
-          <h2 className="text-xl font-semibold">Changes saved</h2>
-          <p className="text-sm text-default">Your event has been updated.</p>
+          <h2 className="text-xl font-semibold">
+            {saved === 'submitted' ? 'Event submitted for approval' : 'Changes saved'}
+          </h2>
+          <p className="text-sm text-default">
+            {saved === 'submitted'
+              ? 'Your event is now pending admin approval. You can track its status in My Events.'
+              : 'Your event has been updated.'}
+          </p>
         </div>
         <div className="flex gap-3">
           <Link href="/events/my-events">
             <Button type="button" variant="primary">Back to My Events</Button>
           </Link>
-          <Button type="button" variant="secondary" onClick={() => setSaved(false)}>
-            Keep editing
-          </Button>
+          {saved === 'changes' && (
+            <Button type="button" variant="secondary" onClick={() => setSaved(null)}>
+              Keep editing
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -75,9 +136,10 @@ export default function EditEventClient({ eventId, initialValues, canEditOrganiz
       validationSchema={eventSubmissionValidationSchema}
       validateOnChange={true}
       validateOnBlur={false}
+      validateOnMount={isDraft}
       onSubmit={handleSubmit}
     >
-      {({ errors, isValid, dirty, isSubmitting, setFieldTouched, validateForm, values }) => {
+      {({ errors, isValid, dirty, isSubmitting, setFieldTouched, validateForm, values, resetForm }) => {
         const isErrorEvent = Object.keys(errors?.event || {}).length > 0;
         const isErrorContest = (errors?.contests?.length || 0) > 0;
 
@@ -87,7 +149,9 @@ export default function EditEventClient({ eventId, initialValues, canEditOrganiz
           { id: 'REVIEW', label: 'Step 3: Review', disabled: isErrorEvent || isErrorContest },
         ];
 
-        const submitDisabled = !isValid || !dirty;
+        // A draft can be submitted unchanged; other events only save real changes
+        const submitDisabled = !isValid || (!dirty && !isDraft);
+        const isBusy = isSubmitting || savingDraft;
 
         return (
           <Form className="stack">
@@ -108,6 +172,17 @@ export default function EditEventClient({ eventId, initialValues, canEditOrganiz
                 Please review the fields marked on this step before continuing.
               </Alert>
             )}
+            {isDraft && isLastStep && !isValid && (
+              <Alert variant="danger">
+                This event is not complete yet. Go back to Step 1 and use Next to see which fields are missing.
+              </Alert>
+            )}
+            {saveError && <Alert variant="danger">{saveError}</Alert>}
+            {draftSaved && !dirty && (
+              <Alert variant="success">
+                Draft saved. You can come back to it any time from My Events.
+              </Alert>
+            )}
 
             <div className={cn(styles.formActions)}>
               <Link href="/events/my-events">
@@ -120,6 +195,17 @@ export default function EditEventClient({ eventId, initialValues, canEditOrganiz
                   variant="secondary"
                 >
                   Previous
+                </Button>
+              )}
+              {isDraft && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  loading={savingDraft}
+                  disabled={!dirty || isBusy}
+                  onClick={() => handleSaveDraft(values, setFieldTouched, resetForm)}
+                >
+                  {savingDraft ? 'Saving…' : 'Save Draft'}
                 </Button>
               )}
               {!isLastStep && (
@@ -161,9 +247,11 @@ export default function EditEventClient({ eventId, initialValues, canEditOrganiz
                   type="submit"
                   variant="primary"
                   loading={isSubmitting}
-                  disabled={submitDisabled}
+                  disabled={submitDisabled || isBusy}
                 >
-                  {isSubmitting ? 'Saving…' : 'Save Changes'}
+                  {isDraft
+                    ? (isSubmitting ? 'Submitting…' : 'Submit for Approval')
+                    : (isSubmitting ? 'Saving…' : 'Save Changes')}
                 </Button>
               )}
             </div>

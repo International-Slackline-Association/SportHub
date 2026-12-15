@@ -16,7 +16,6 @@ import type {
 } from './relational-types';
 import type { ContestFormValues, EventFormValues } from 'src/app/events/submit/types';
 import type { EventStatus } from 'src/app/events/my-events/page';
-import { roleHasPermission } from 'src/types/rbac';
 
 /********************************************************************************
  * 
@@ -35,10 +34,13 @@ function generateEventId(): string {
 /**
  * Create new event (metadata record only)
  */
-export async function createEventFromForm(eventForm: EventFormValues, contests: ContestFormValues[]): Promise<EventMetadataRecord> {
+export async function createEventFromForm(
+  eventForm: EventFormValues,
+  contests: ContestFormValues[],
+  status: Extract<EventStatus, 'draft' | 'pending'>,
+): Promise<EventMetadataRecord> {
   // Get current user for audit trail
   const session = await auth();
-  const isAdmin = roleHasPermission(session?.user?.roles, 'events:edit');
 
   // Transform form data to database format
   const eventId = generateEventId();
@@ -48,12 +50,12 @@ export async function createEventFromForm(eventForm: EventFormValues, contests: 
     sortKey: 'Metadata',
     createdAt: new Date().getTime(),
     updatedAt: new Date().getTime(),
-    status: isAdmin ? 'draft' : 'pending' as EventStatus,
+    status,
     createdBy: session?.user?.id || '',
     createdByName: session?.user?.name || 'unknown',
     contestCount: contests?.length,
     disciplines: [...new Set(contests.map(c => c.discipline))],
-    ...(!isAdmin && { submittedForApprovalAt: new Date().getTime() }),
+    ...(status === 'pending' && { submittedForApprovalAt: new Date().getTime() }),
   };
 
   console.log(`Creating event ${eventId} with status=${eventMetadataRecord.status} createdBy=${session?.user?.id}`);

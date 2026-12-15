@@ -1,14 +1,17 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Formik, Form, getIn } from 'formik';
 import Link from 'next/link';
 import { Alert, Button, Tabs } from '@slacklineinternational/onsight/react';
 import EventForm from './event-inputs/EventForm';
 import {
   initialEventValues,
+  eventDraftValidationSchema,
   eventSubmissionValidationSchema,
+  firstValidationError,
   EventSubmissionFormValues,
   ContestFormValues,
+  SaveIntent,
 } from '../types';
 import styles from './styles.module.css';
 import { saveEvent } from '../actions';
@@ -17,35 +20,53 @@ import TabbedContestForms from './contest-inputs/TabbedContestForms';
 import { ReviewEventForm } from './ReviewEventForm';
 
 type Step = "EVENT" | "CONTESTS" | "REVIEW";
-type SubmitIntent = 'draft' | 'pending';
 
 const stepOrder: Step[] = ["EVENT", "CONTESTS", "REVIEW"] as const;
 
 export default function SubmitEventClient() {
   const [currentStep, setCurrentStep] = useState(0);
-  const [submittedStatus, setSubmittedStatus] = useState<SubmitIntent | null>(null);
+  const [submitted, setSubmitted] = useState<{ intent: SaveIntent; eventId: string } | null>(null);
   const [hasValidated, setHasValidated] = useState(false);
-  const submitIntentRef = useRef<SubmitIntent>('draft');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
+
+  const save = (values: EventSubmissionFormValues, intent: SaveIntent) => {
+    setSaveError(null);
+    return saveEvent(values, intent)
+      .then((result) => {
+        if (!result.success || !result.eventId) {
+          setSaveError(result.error || 'Failed to save event. Please try again.');
+          return;
+        }
+        setSubmitted({ intent, eventId: result.eventId });
+      })
+      .catch((error) => {
+        console.error('Error saving event:', error);
+        setSaveError('Failed to save event. Please try again.');
+      });
+  };
 
   const handleSubmit = (
     values: EventSubmissionFormValues,
-    { setSubmitting }: { setSubmitting: (isSubmitting: boolean) => void; resetForm: () => void }
-  ) =>
-    saveEvent(values)
-      .then((result) => {
-        if (!result.success) {
-          alert(result.error || 'Failed to save event. Please try again.');
-          return;
-        }
-        setSubmittedStatus(submitIntentRef.current);
-      })
-      .catch((error) => {
-        console.error('Error submitting event:', error);
-        alert('Failed to submit event. Please try again.');
-      })
-      .finally(() =>
-        setSubmitting(false),
-      );
+    { setSubmitting }: { setSubmitting: (isSubmitting: boolean) => void }
+  ) => save(values, 'pending').finally(() => setSubmitting(false));
+
+  // A draft skips the full validation: only the event name (and each
+  // contest's discipline) is needed, so it can be saved from any step.
+  const handleSaveDraft = async (
+    values: EventSubmissionFormValues,
+    setFieldTouched: (field: string, touched: boolean, validate?: boolean) => void,
+  ) => {
+    const draftError = await firstValidationError(eventDraftValidationSchema, values);
+    if (draftError) {
+      setFieldTouched('event.eventName', true, false);
+      setSaveError(`Can't save the draft yet: ${draftError}`);
+      return;
+    }
+    setSavingDraft(true);
+    await save(values, 'draft');
+    setSavingDraft(false);
+  };
 
   const activeTab = stepOrder[currentStep];
   const isFirstStep = currentStep === 0;
@@ -71,8 +92,9 @@ export default function SubmitEventClient() {
           { id: 'REVIEW', label: 'Step 3: Review', disabled: isErrorEvent || isErrorContest },
         ];
 
-        if (submittedStatus) {
-          const isDraft = submittedStatus === 'draft';
+        if (submitted) {
+          const isDraft = submitted.intent === 'draft';
+          const editHref = `/events/my-events/${submitted.eventId}/edit`;
           return (
             <div className="stack gap-6 items-start">
               <div className="stack gap-2">
@@ -81,25 +103,28 @@ export default function SubmitEventClient() {
                 </h2>
                 <p className="text-sm text-default">
                   {isDraft
-                    ? <>Your event has been saved as a draft. Go to{" "}
+                    ? <>Only you can see it. Continue any time from{" "}
                         <Link href="/events/my-events" className="underline font-medium">My Events</Link>
-                        {" "}to submit it for admin approval when ready.</>
+                        {" "}with Edit Event, and submit it for approval when it is complete.</>
                     : <>Your event has been submitted and is pending admin approval. Go to{" "}
                         <Link href="/events/my-events" className="underline font-medium">My Events</Link>
                         {" "}to track its status.</>
                   }
                 </p>
               </div>
-              <div className="flex gap-3">
-                <Link href="/events/my-events">
-                  <Button type="button" variant="primary">Go to My Events</Button>
-                </Link>
+              <div className="flex gap-3 flex-wrap">
+                {isDraft && (
+                  <Button as={Link} href={editHref} variant="primary">Continue editing</Button>
+                )}
+                <Button as={Link} href="/events/my-events" variant={isDraft ? 'secondary' : 'primary'}>
+                  Go to My Events
+                </Button>
                 <Button
                   type="button"
                   variant="secondary"
                   onClick={() => {
                     resetForm();
-                    setSubmittedStatus(null);
+                    setSubmitted(null);
                     setCurrentStep(0);
                   }}
                 >
@@ -111,8 +136,7 @@ export default function SubmitEventClient() {
         }
 
         const submitDisabled = !isValid || !dirty;
-        const savingDraft = isSubmitting && submitIntentRef.current === 'draft';
-        const submitting = isSubmitting && submitIntentRef.current === 'pending';
+        const isBusy = isSubmitting || savingDraft;
 
         return (
           <Form className="stack">
@@ -139,6 +163,7 @@ export default function SubmitEventClient() {
                 Please review the fields marked on this step before continuing.
               </Alert>
             )}
+            {saveError && <Alert variant="danger">{saveError}</Alert>}
 
             {/* Form Footer */}
             <div className={cn(styles.formActions)}>
@@ -165,6 +190,15 @@ export default function SubmitEventClient() {
                   Previous
                 </Button>
               )}
+              <Button
+                type="button"
+                variant="secondary"
+                loading={savingDraft}
+                disabled={!dirty || isBusy}
+                onClick={() => handleSaveDraft(values, setFieldTouched)}
+              >
+                {savingDraft ? 'Saving…' : 'Save as Draft'}
+              </Button>
               {!isLastStep && (
                 <Button
                   onClick={async () => {
@@ -202,26 +236,14 @@ export default function SubmitEventClient() {
                 </Button>
               )}
               {isLastStep && (
-                <>
-                  <Button
-                    type="submit"
-                    variant="secondary"
-                    loading={savingDraft}
-                    disabled={submitDisabled || submitting}
-                    onClick={() => { submitIntentRef.current = 'draft'; }}
-                  >
-                    {savingDraft ? 'Saving…' : 'Save as Draft'}
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    loading={submitting}
-                    disabled={submitDisabled || savingDraft}
-                    onClick={() => { submitIntentRef.current = 'pending'; }}
-                  >
-                    {submitting ? 'Submitting…' : 'Submit for Approval'}
-                  </Button>
-                </>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  loading={isSubmitting}
+                  disabled={submitDisabled || isBusy}
+                >
+                  {isSubmitting ? 'Submitting…' : 'Submit for Approval'}
+                </Button>
               )}
             </div>
           </Form>
