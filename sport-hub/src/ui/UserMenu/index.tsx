@@ -4,8 +4,7 @@ import { useSession, signIn, signOut } from "next-auth/react"
 import Link from "next/link"
 import { useState, useRef, useEffect } from "react"
 import styles from "./styles.module.css"
-import { Button } from '@slacklineinternational/onsight/react';
-import Image from "next/image"
+import { Avatar, Button } from '@slacklineinternational/onsight/react';
 import { ChevronIcon } from "@ui/Icons/ChevronIcon"
 import { roleHasPermission } from "src/types/rbac"
 
@@ -56,19 +55,13 @@ export default function UserMenu() {
         aria-haspopup="true"
         variant="ghost"
       >
-        {session.user.image ? (
-          <Image
-            src={session.user.image}
-            alt={session.user.name || "User"}
-            width={32}
-            height={32}
-            className={styles.userAvatar}
-          />
-        ) : (
-          <div className={styles.userAvatar}>
-            {session.user.name?.charAt(0).toUpperCase() || session.user.email?.charAt(0).toUpperCase() || "U"}
-          </div>
-        )}
+        <Avatar
+          className={styles.userAvatar}
+          decorative
+          name={session.user.name || session.user.email || "User"}
+          size="small"
+          src={session.user.image || undefined}
+        />
         <div className={styles.userMenuText}>
           <div className={styles.userMenuName}>
             {session.user.name || "User"}

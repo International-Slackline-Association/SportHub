@@ -11,6 +11,7 @@ import { formatDateRange } from '@utils/dates';
 import Link from 'next/link';
 
 const linkClassName = 'text-link hover:text-link-hover hover:underline font-medium';
+const missingImageSrc = '/static/images/missing-event-image.svg';
 
 // Duplicate from YouTubePreviewTextField for server
 export function extractYouTubeId(url: string): string | null {
@@ -90,7 +91,7 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 	return (
     <StackedMediaCard
 			className={styles.eventDetailsCard}
-      media={<ProfileMediaLinks profileImage={profileUrl} isSquare links={links} />}
+      media={<ProfileMediaLinks name={name || ""} profileImage={profileUrl || missingImageSrc} isSquare links={links} />}
       desktopDirection="horizontal"
 			mobileDirection="vertical"
     >
