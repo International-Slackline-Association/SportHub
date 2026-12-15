@@ -2,7 +2,7 @@
 import { Alert } from '@slacklineinternational/onsight/react';
 
 import { useEffect, useRef, useState } from 'react';
-import { useFormikContext } from 'formik';
+import { getIn, useFormikContext } from 'formik';
 import {
   FormikTextField,
   FormikSelectField,
@@ -87,9 +87,10 @@ const useSyncContestDatesWithEvent = () => {
 };
 
 export default function EventForm({ canEditOrganizer = false }: { canEditOrganizer?: boolean }) {
-  const { errors, values } = useFormikContext<EventSubmissionFormValues>();
+  const { errors, touched, values } = useFormikContext<EventSubmissionFormValues>();
   useSyncContestDatesWithEvent();
-  const isError = Object.keys(errors.event || {}).length > 0;
+  // Only once a field with an error was touched, so typing the first field doesn't flag the empty rest
+  const isError = Object.keys(errors.event || {}).some((key) => getIn(touched, `event.${key}`));
 
   return (
     <div className={styles.eventForm}>

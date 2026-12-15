@@ -1,10 +1,9 @@
 import { EventStatus } from "../page";
-import { COUNTRIES } from "@utils/countries";
-import { formatDate, formatDateRangeShort } from "@utils/dates";
+import { formatDate } from "@utils/dates";
 import Link from "next/link";
 import { Badge, EmptyState } from "@slacklineinternational/onsight/react";
 import { Discipline } from "@ui/Badge";
-import { MyEventActions, statusColor } from "./MyEventsTable";
+import { MyEventActions, myEventDates, myEventLocation, statusColor } from "./MyEventsTable";
 
 export const MyEventsList = ({ events }: {events: Record<string, unknown>[]}) => {
   if (events.length === 0) {
@@ -20,16 +19,14 @@ export const MyEventsList = ({ events }: {events: Record<string, unknown>[]}) =>
       {events.map((event) => {
         const eventId = String(event.eventId ?? "");
         const status = (event.status as EventStatus) ?? "published";
-        const countryCode = String(event.country ?? "");
-        const countryName = COUNTRIES.find(c => c.code === countryCode)?.name ?? countryCode;
         const disciplines = (event.disciplines as string[] | undefined) ?? [];
         const contests = (event.contests as unknown[] | undefined) ?? [];
         const formattedCreatedAt = event.createdAt
           ? formatDate(new Date(Number(event.createdAt)).toISOString())
           : "—";
         const formattedEventName = String(event.eventName ?? "—");
-        const formattedDateRange = formatDateRangeShort(new Date(event?.startDate as string), new Date(event.endDate as string));
-        const formattedLocation = `${event.city}, ${countryName}`;
+        const formattedDateRange = myEventDates(event);
+        const formattedLocation = myEventLocation(event);
 
         return (
           <li className="stack gap-1 border border-default p-2" key={eventId}>

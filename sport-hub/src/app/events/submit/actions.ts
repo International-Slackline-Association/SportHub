@@ -3,7 +3,15 @@
 import { revalidatePath } from 'next/cache';
 import { requireEventManager, requireEventSubmitter } from '@lib/authorization';
 import { auth } from '@lib/auth';
-import { EventSubmissionFormValues, ContestFormValues, PendingUserData } from './types';
+import {
+  EventSubmissionFormValues,
+  ContestFormValues,
+  PendingUserData,
+  SaveIntent,
+  eventDraftValidationSchema,
+  eventSubmissionValidationSchema,
+  firstValidationError,
+} from './types';
 import { createUser } from '@ui/UserForm/actions';
 import { invalidateContestsCache } from '@lib/data-services';
 import {
@@ -38,28 +46,38 @@ import { mergeEventEdit } from '@lib/event-organizer';
  * PROTECTED: Requires Event Manager or General admin role or organizer sub-type
  */
 
-export async function saveEvent(values: EventSubmissionFormValues) {
+export async function saveEvent(values: EventSubmissionFormValues, intent: SaveIntent = 'pending') {
   await requireEventSubmitter();
 
   try {
     const session = await auth();
     const { event } = values;
     const contests = withServerPoints(values.contests, roleHasPermission(session?.user?.roles, 'events:edit'));
+    const isDraft = intent === 'draft';
+
+    // A draft only needs the basics; a submission must be complete
+    const validationError = await firstValidationError(
+      isDraft ? eventDraftValidationSchema : eventSubmissionValidationSchema,
+      values,
+    );
+    if (validationError) {
+      return { success: false, error: validationError };
+    }
 
     // Past-event guard: judges and results required if event date is in the past
-    const pastEventError = pastEventRequirementsError(values);
+    const pastEventError = isDraft ? null : pastEventRequirementsError(values);
     if (pastEventError) {
       return { success: false, error: pastEventError };
     }
 
     // Save event metadata used by event profile. 
     // Does not embed contest results; those are saved separately below
-    const { eventId, status, createdByName } = await createEventFromForm(event, contests);
+    const { eventId, status, createdByName } = await createEventFromForm(event, contests, isDraft ? 'draft' : 'pending');
     
     // Save contest results including the per-athlete Participation:* records
     await Promise.all(contests.map((c, idx) => createContestFromForm(eventId, c, idx)));
 
-    // Organizer submissions start as pending: tell the Event Managers
+    // Submissions start as pending: tell the Event Managers
     if (status === 'pending') {
       await notifyEventManagers('new', { eventId, eventName: event.eventName, startDate: event.startDate, byName: createdByName });
     }
@@ -234,6 +252,14 @@ export async function updateEvent(eventId: string, values: EventSubmissionFormVa
       });
       if (permissionError) {
         return { success: false, error: permissionError };
+      }
+    }
+
+    // Drafts may be saved half-finished; submitting checks they are complete
+    if (existingEvent.status === 'draft') {
+      const draftError = await firstValidationError(eventDraftValidationSchema, values);
+      if (draftError) {
+        return { success: false, error: draftError };
       }
     }
 
@@ -559,8 +585,17 @@ export async function submitEventForApproval(eventId: string) {
       return { success: false, error: 'You do not have permission to submit this event' };
     }
 
+    // A draft may have been saved half-finished: it must be complete now
+    const formLike = {
+      event: { ...event, eventName: event.eventName ?? (event as { name?: string }).name } as unknown,
+      contests: (event.contests ?? []) as unknown,
+    } as EventSubmissionFormValues;
+    const incompleteError = await firstValidationError(eventSubmissionValidationSchema, formLike);
+    if (incompleteError) {
+      return { success: false, error: `This event is not complete yet: ${incompleteError}`, incomplete: true };
+    }
+
     // Past-event guard before allowing approval submission
-    const formLike = { event: event as unknown, contests: (event.contests ?? []) as unknown } as EventSubmissionFormValues;
     const pastEventError = pastEventRequirementsError(formLike);
     if (pastEventError) {
       return { success: false, error: pastEventError };

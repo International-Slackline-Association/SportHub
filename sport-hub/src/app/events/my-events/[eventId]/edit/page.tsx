@@ -19,7 +19,10 @@ import { roleHasPermission } from 'src/types/rbac';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ eventId: string }> };
+type Props = {
+  params: Promise<{ eventId: string }>;
+  searchParams: Promise<{ step?: string }>;
+};
 type AssembledEvent = EventMetadataRecord & { contests: ContestFormValues[]; createdBy?: string; status?: string; };
 
 function oldContestToFormValues(c: ContestData): ContestFormValues {
@@ -48,7 +51,7 @@ function oldContestToFormValues(c: ContestData): ContestFormValues {
   };
 }
 
-export default async function EditEventPage({ params }: Props) {
+export default async function EditEventPage({ params, searchParams }: Props) {
   await requireEventSubmitter();
 
   const { eventId: rawEventId } = await params;
@@ -59,6 +62,7 @@ export default async function EditEventPage({ params }: Props) {
   const result = await getEvent(eventId);
 
   let initialValues: EventSubmissionFormValues;
+  let isDraft = false;
   
   if (result.success && result.event) {
     // New-format event: reconstruct form values from Metadata record
@@ -74,6 +78,8 @@ export default async function EditEventPage({ params }: Props) {
     if (!isAdmin && status !== 'draft' && status !== 'pending') {
       redirect('/events/my-events');
     }
+
+    isDraft = status === 'draft';
 
     const { contests, ...eventData } = event;
     const website = (event.contests?.[0] as { infoUrl?: string } | undefined)?.infoUrl || "";
@@ -128,7 +134,13 @@ export default async function EditEventPage({ params }: Props) {
 
   return (
     <PageLayout title="Edit Event">
-      <EditEventClient eventId={eventId} initialValues={initialValues} canEditOrganizer={isAdmin} />
+      <EditEventClient
+        eventId={eventId}
+        initialValues={initialValues}
+        canEditOrganizer={isAdmin}
+        isDraft={isDraft}
+        initialStep={(await searchParams).step === 'review' ? 'REVIEW' : 'EVENT'}
+      />
     </PageLayout>
   );
 }
