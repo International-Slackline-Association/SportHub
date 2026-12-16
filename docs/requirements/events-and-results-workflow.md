@@ -1,6 +1,6 @@
 # Requirements: Events and Results Workflow
 
-Status: **v1.2**, 2026-11-15 (v1.2: level per contest, competition = discipline, evaluation per event). Agreed with Jonas in the project thread and a voice session.
+Status: **v1.3**, 2026-12-13 (v1.3: evaluation follows the ISA Official Audit v1.0; v1.2: level per contest, competition = discipline, evaluation per event). Agreed with Jonas in the project thread and a voice session.
 Rules source: ISA [*Contest Size Overview*](https://docs.google.com/spreadsheets/d/109k-XNNN_e9MWt0bzEeJ6hYREpyYZDiBCt7bz5wt324) v6.0 (2026), page 1. Where this document and the sheet differ, this
 document wins for SportHub; signed World Cup agreements may set stricter deadlines (not enforced by SportHub).
 
@@ -58,7 +58,8 @@ Results are due **2 weeks after the competition** at every level.
 - **Organizer**: any signed-in user who pressed "Become an Organizer" on the dashboard (exists today, no approval).
   Registers events, confirms deadlines, submits and edits results of their own events.
 - **Admin** (`role: admin`): approves events and results, sets levels, edits anything; every admin edit is logged.
-- **Evaluator**: any SportHub user an admin picks for a World Cup or World Championship evaluation (no new role).
+- **Evaluator** (ISA official or delegate): the SportHub user an admin picks to fill in the audit of a World Cup or
+  World Championship event (no new role).
 
 ## 4. Workflow
 
@@ -130,23 +131,36 @@ Results are due **2 weeks after the competition** at every level.
 
 ## 9. Evaluation (World Cup and World Championship)
 
-- The evaluation is **per event**: one per event that has at least one World Cup or World Championship contest.
-- After the event's results are published, an admin picks evaluators (ISA officials who attended; any SportHub
-  user). Each gets an email with a link; they log in to fill in the form. 2 weeks to respond, one reminder.
-- Ten statements, each rated strongly disagree / disagree / neutral / agree / strongly agree (all phrased so
-  "strongly agree" is best):
-  1. All deadlines were met (communication before the event, rules published, results published by the organizer).
-  2. Safety and rigging met ISA standards.
-  3. Judging was done properly, with qualified judges and the official judging system.
-  4. Athletes were well looked after.
-  5. The athletes' level matched the contest levels, taking wild cards into account.
-  6. Documentation and media coverage were adequate.
-  7. The venue was suitable.
-  8. The event was well run on the day.
-  9. Prizes and awards were delivered as announced.
-  10. The published rules were applied consistently.
-- Plus an open comment and an overall rating: below / met / exceeded expectations.
-- An admin consolidates the answers and sends the feedback to the organizer. Private between ISA and organizer.
+Source: ISA [*Official Audit v1.0, audit criteria and descriptor values*](https://docs.google.com/document/d/1hBtgKA-5gf74yCVC6OA0RoRr60LP6anYz5Mdnz1CqAc)
+(Sport Commission). That document holds the wording of every item and score; SportHub follows it.
+
+- The evaluation is an **audit per event**: one per event that has at least one World Cup or World Championship
+  contest. It is filled in by **one ISA official or delegate** who attends the event, picked by an admin (any
+  SportHub user, no new role). The official gets an email with a link and logs in to fill in the form; notes taken
+  on site can be entered afterwards. Due 2 weeks after the event, one reminder after 1 week.
+- **Section 1, critical compliance (pass / fail).** 13 checks: ISA membership/partner status, agreement signed,
+  membership and licensing fee paid; safe rigging and certified equipment, qualified riggers, rescue plan, medical
+  presence; separate gender categories, fair seeding (ISA ranking and wild cards), qualified judges; valid insurance,
+  signed waivers. Any fail means the event cannot be validated as a World Cup.
+- **Section 2, quality score.** 24 items, each scored 0 (not present) to 5 (excellent) using the descriptors in the
+  source document, in six weighted sections of four items (maximum 20 each before weighting):
+
+  | Section | Items | Weight | Max |
+  |---|---|---|---|
+  | 2.1 Safety and risk management | equipment quality, rigging quality, risk management, emergency readiness | x3 | 60 |
+  | 2.2 Competition quality | fairness of seeding, judging system, judge performance, flow of competition | x3 | 60 |
+  | 2.3 Organisation and operations | planning and execution, time management, staff coordination, athlete handling | x2 | 40 |
+  | 2.4 Athlete experience | communication, fairness perception, support services, atmosphere | x2 | 40 |
+  | 2.5 Media and visibility | branding quality, ISA integration, livestream/media, content production | x1 | 20 |
+  | 2.6 Sustainability and ethics | environmental practices, code of conduct, inclusivity, transparency | x1 | 20 |
+
+  SportHub calculates the weighted subtotals and the total (maximum 240).
+- **Classification** from the total: 200-240 excellent World Cup, 160-199 fully compliant, 120-159 needs
+  improvement, below 120 at risk / not compliant.
+- **Final decision** by the official: approved as World Cup / approved with conditions / not approved. SportHub
+  **only records the decision**: it does not change the contest level, the published results or ranking points.
+- **Qualitative summary**: strengths, critical issues, recommendations for the next edition.
+- An admin reviews the audit and sends it to the organizer. Private between ISA and the organizer.
 
 ## 10. Changes to existing behaviour
 
@@ -175,8 +189,10 @@ Admin emails go to **sport@slacklineinternational.org**.
 | Results approved / changes requested / rejected / admin edit | organizer |
 | Results published | every athlete in them; new athletes and judges also get a "you have a SportHub profile" email |
 | Evaluation request and reminder | evaluator |
-| Consolidated evaluation | organizer |
+| Audit result | organizer |
 
 ## 12. Open issues
 
-None. Event rejection takes a reason and an email; there is no "changes requested" state at event level.
+- Event rejection takes a reason and an email; there is no "changes requested" state at event level (settled).
+- Audit source document (to be fixed there, not in SportHub): section 2.3 has no score descriptors yet, and the
+  "ISA integration" descriptors in 2.5 describe sponsor visibility.

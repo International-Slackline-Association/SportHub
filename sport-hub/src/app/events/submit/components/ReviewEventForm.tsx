@@ -149,7 +149,7 @@ export const ReviewEventForm = () => {
 
       {/* Submission note */}
       <div className="text-sm text-muted border border-default rounded-lg p-3 bg-subtle">
-        Submitting will save this event as a <strong>draft</strong>. An admin must approve it before it appears publicly on the site.
+        <strong>Submit for Approval</strong> sends this event to the ISA. An admin must approve it before it appears publicly on the site. A <strong>draft</strong> stays private, so you can finish it later from My Events.
       </div>
 
     </div>

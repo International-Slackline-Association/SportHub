@@ -148,17 +148,7 @@ export const MAP_RANKING_TYPE_ENUM_TO_NAME: Record<number, RankingType> = {
   2: "POINT_SCORE",
 };
 
-export const MAP_CONTEST_TYPE_ENUM_TO_NAME: Record<number, ContestType> = {
-  0: "WORLD_CHAMPIONSHIP",
-  1: "WORLD_CUP",
-  2: "MASTERS",
-  3: "GRAND_SLAM",
-  4: "OPEN",
-  5: "CHALLENGE",
-};
-
-export const MAP_CONTEST_GENDER_ENUM_TO_NAME: Record<number, ContestGender> = {
-  0: "MIXED",
-  1: "MEN_ONLY",
-  2: "WOMEN_ONLY",
-};
+export {
+  MAP_CONTEST_TYPE_ENUM_TO_NAME,
+  MAP_CONTEST_GENDER_ENUM_TO_NAME,
+} from './contests';

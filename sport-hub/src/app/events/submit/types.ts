@@ -217,3 +217,60 @@ export const eventSubmissionValidationSchema = Yup.object({
   contests: Yup.array()
     .of(contestValidationSchema),
 });
+
+/*******************************************************************************
+ * Draft Validation Schema
+ *
+ * A draft only needs an event name, and each contest a discipline (it is part
+ * of the contest's database key). Everything else may be left empty, but what
+ * is filled in must still be well-formed. The full schema above applies when
+ * the event is submitted for approval.
+ ******************************************************************************/
+const optionalDate = (side: 'start' | 'end') => Yup.date()
+  .transform(dateTransform)
+  .typeError('Invalid date (expected YYYY-MM-DD)')
+  .nullable()
+  .test(
+    side === 'start' ? 'start-before-end' : 'end-after-start',
+    side === 'start' ? 'Start date must be on or before the end date' : 'End date must be on or after the start date',
+    dateOrderTest(side),
+  );
+
+export const eventDraftValidationSchema = Yup.object({
+  event: eventValidationSchema.shape({
+    city: Yup.string(),
+    country: Yup.string(),
+    startDate: optionalDate('start'),
+    endDate: optionalDate('end'),
+  }),
+  contests: Yup.array()
+    .of(contestValidationSchema.shape({
+      startDate: optionalDate('start'),
+      endDate: optionalDate('end'),
+      gender: Yup.string(),
+      ageCategory: Yup.string(),
+      contestSize: Yup.string(),
+      discipline: Yup.string()
+        .required('Pick a discipline to save this contest in a draft'),
+      results: Yup.array()
+        .of(Yup.object().shape({
+          rank: Yup.number().min(1, 'Rank must be at least 1'),
+          id: Yup.string().trim(),
+          name: Yup.string().trim().nullable(),
+          isaPoints: Yup.number().min(0, 'Points must be positive'),
+          stats: Yup.string().trim().nullable(),
+        })),
+    })),
+});
+
+export type SaveIntent = 'draft' | 'pending';
+
+/** First message of a failed Yup validation, or null when the values pass. */
+export async function firstValidationError(schema: Yup.AnySchema, values: unknown): Promise<string | null> {
+  try {
+    await schema.validate(values);
+    return null;
+  } catch (error) {
+    return error instanceof Yup.ValidationError ? error.message : 'Invalid form data';
+  }
+}

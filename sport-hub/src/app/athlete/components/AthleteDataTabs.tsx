@@ -1,30 +1,51 @@
 "use client";
 
 import { useState } from 'react';
-import type {
-  AthleteContest,
-  WorldRecord,
-  WorldFirst
-} from '@lib/data-services';
+import type { ContestRecord, EventMetadataRecord } from '@lib/relational-types';
+import type { AthleteContest, WorldRecord, WorldFirst } from '@lib/data-services';
 import { Tabs } from '@slacklineinternational/onsight/react';
 import AthleteContestsTable from './AthleteContestsTable';
 import AthleteWorldRecordsTable from './AthleteWorldRecordsTable';
 import AthleteWorldFirstsTable from './AthleteWorldFirstsTable';
+import AthleteJudgedContestsTable from './AthleteJudgedContestsTable';
+import AthleteOrganizedEventsTable from './AthleteOrganizedEventsTable';
 
-const tabs = [
-  { id: "contests", label: "Contests" },
-  { id: "records", label: "World Records" },
-  { id: "firsts", label: "World Firsts" },
-];
-
-interface AthleteDataTabsProps {
+interface Props {
+  userId: string;
   contests?: AthleteContest[];
   worldRecords?: WorldRecord[];
   worldFirsts?: WorldFirst[];
+  judgedContests?: ContestRecord[];
+  organizedEvents?: EventMetadataRecord[];
 }
 
-export default function AthleteDataTabs({ contests, worldRecords, worldFirsts }: AthleteDataTabsProps) {
+export default function AthleteDataTabs({
+  userId,
+  contests,
+  worldRecords,
+  worldFirsts,
+  judgedContests,
+  organizedEvents,
+}: Props) {
   const [activeTab, setActiveTab] = useState('contests');
+
+  const tabs = [];
+
+  if (contests && contests.length > 0) {
+    tabs.push({ id: 'contests', label: 'Contests' });
+  }
+  if (worldRecords && worldRecords.length > 0) {
+    tabs.push({ id: 'records', label: 'World Records' });
+  }
+  if (worldFirsts && worldFirsts.length > 0) {
+    tabs.push({ id: 'firsts', label: 'World Firsts' });
+  }
+  if (judgedContests && judgedContests.length > 0) {
+    tabs.push({ id: 'judging', label: 'Judging' });
+  }
+  if (organizedEvents && organizedEvents.length > 0) {
+    tabs.push({ id: 'organizing', label: 'Organizing' });
+  }
 
   return (
     <>
@@ -45,6 +66,12 @@ export default function AthleteDataTabs({ contests, worldRecords, worldFirsts }:
       )}
       {activeTab === 'firsts' && (
         <AthleteWorldFirstsTable worldFirsts={worldFirsts || []} />
+      )}
+      {activeTab === 'judging' && (
+        <AthleteJudgedContestsTable userId={userId} judgedContests={judgedContests || []} />
+      )}
+      {activeTab === 'organizing' && (
+        <AthleteOrganizedEventsTable userId={userId} organizedEvents={organizedEvents || []} />
       )}
     </>
   );
