@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ContestRecord } from '../relational-types';
 import { transformContestFormToRecord } from '../event-contest-service';
-import { contestPrize, contestRecordToFormValues } from '../../utils/contests';
+import { contestPrize, contestRecordToFormValues, followEventCity, storedContestId } from '../../utils/contests';
 import { isContestDateInSeason, resolveSeasonYears } from '../../utils/season';
 
 // A contest as saved before #181: the prize is `totalPrizeValue`, and it has
@@ -69,4 +69,16 @@ test('"Last 3 Years" follows the date it is asked on', () => {
   assert.deepEqual(resolveSeasonYears('LAST_3_YEARS', new Date('2027-01-02T12:00:00Z')), ['2027', '2026', '2025']);
   assert.equal(isContestDateInSeason('2024-06-01', 'LAST_3_YEARS', new Date('2026-12-16T12:00:00Z')), true);
   assert.equal(isContestDateInSeason('2024-06-01', 'LAST_3_YEARS', new Date('2027-01-02T12:00:00Z')), false);
+});
+
+test('a contest without a contestId attribute is matched by its sort key', () => {
+  const unnamed = { ...stored, contestId: undefined, sortKey: 'Contest:2:c9' } as unknown as ContestRecord;
+  assert.equal(storedContestId(unnamed), 'c9');
+  assert.equal(contestRecordToFormValues(unnamed, {}).contestId, 'c9');
+});
+
+test('a contest follows the event to a new city, unless it had its own', () => {
+  assert.equal(followEventCity(stored, 'laax', 'Zurich').city, 'Zurich');
+  assert.equal(followEventCity(stored, 'Flims', 'Zurich').city, 'Laax');
+  assert.equal(followEventCity({ ...stored, city: undefined }, 'Laax', 'Zurich').city, undefined);
 });

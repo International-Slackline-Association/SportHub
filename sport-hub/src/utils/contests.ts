@@ -38,12 +38,25 @@ export const contestPrize = (contest: object): number | undefined => {
   return prize ?? totalPrizeValue;
 };
 
+/** Some migrated contests have no `contestId` attribute, only the one in the sort key. */
+export const storedContestId = (c: { contestId?: string; sortKey?: string }): string =>
+  c.contestId || c.sortKey?.replace(/^Contest:[^:]+:/, '') || '';
+
+/**
+ * A contest that stored the event's city follows the event when the city changes.
+ * Legacy events find their contests by city, and listings prefer the contest's own.
+ */
+export const followEventCity = (contest: ContestRecord, oldCity?: string, newCity?: string): ContestRecord =>
+  contest.city && contest.city.toLowerCase() === oldCity?.toLowerCase()
+    ? { ...contest, city: newCity }
+    : contest;
+
 /** A stored contest as the values of the edit event form. */
 export const contestRecordToFormValues = (
   c: ContestRecord,
   event: { startDate?: string; endDate?: string },
 ): ContestFormValues => ({
-  contestId: c.contestId,
+  contestId: storedContestId(c),
   startDate: c.startDate || event.startDate || "",
   endDate: c.endDate || event.endDate || "",
   discipline: c.discipline,

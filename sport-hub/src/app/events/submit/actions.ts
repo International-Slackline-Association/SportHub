@@ -1,5 +1,6 @@
 'use server';
 
+import { followEventCity, storedContestId } from '@utils/contests';
 import { revalidatePath } from 'next/cache';
 import { requireEventManager, requireEventSubmitter } from '@lib/authorization';
 import { auth } from '@lib/auth';
@@ -282,7 +283,8 @@ export async function updateEvent(eventId: string, values: EventSubmissionFormVa
       await Promise.all(previousContests.map((c) => deleteContestAndParticipationRecords(eventId, c.contestId, c.sortKey)));
     }
     await Promise.all(contests.map((contestForm, idx) => {
-      const previous = previousContests.find(c => !!c.contestId && c.contestId === contestForm.contestId);
+      const match = previousContests.find(c => !!contestForm.contestId && storedContestId(c) === contestForm.contestId);
+      const previous = match && followEventCity(match, existingEvent.city, updatedEvent.city);
       return createContestFromForm(eventId, contestForm, idx, false, previous);
     }));
 
