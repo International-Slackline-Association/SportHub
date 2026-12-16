@@ -44,13 +44,11 @@ const AthleteOrganizedEventsTable = ({ userId, organizedEvents }: AthleteOrganiz
       }),
       columnHelper.accessor('contestCount', {
         header: 'Contests',
-        size: 72,
       }),
       columnHelper.accessor(row => organizerRole(row, userId), {
         id: 'role',
         header: 'Role',
         cell: info => snakeCaseToTitleCase(info.getValue()),
-        size: 100,
       }),
       columnHelper.accessor(row => ({ start: row.startDate, end: row.endDate ?? row.startDate }), {
         id: 'dates',
@@ -59,7 +57,6 @@ const AthleteOrganizedEventsTable = ({ userId, organizedEvents }: AthleteOrganiz
           const { start, end } = info.getValue();
           return formatDateRange(new Date(start), new Date(end));
         },
-        size: 120,
       }),
     ];
   }, [userId]);

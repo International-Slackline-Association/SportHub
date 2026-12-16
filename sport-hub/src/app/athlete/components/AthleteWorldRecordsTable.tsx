@@ -16,7 +16,6 @@ const columns = [
     header: 'Date',
     enableSorting: true,
     sortingFn: dateSortingFn,
-    size: 40,
   }),
   columnHelper.accessor('categoryName', {
     header: 'Category',
@@ -29,24 +28,20 @@ const columns = [
   }),
   columnHelper.accessor('value', {
     header: 'Record',
-    size: 80,
   }),
   columnHelper.accessor('gender', {
     header: 'Gender',
     cell: genderCellFormatter,
-    size: 40,
   }),
   columnHelper.accessor('links', {
     header: "Links",
     cell: linkCellFormatter,
-    size: 40,
   }),
   // Admins only: Edit button in its own column, outside the Links column
   columnHelper.display({
     id: 'edit',
     header: 'Admin',
     cell: ({ row }) => <AdminEditButton entry={row.original} />,
-    size: 40,
   }),
 ];
 

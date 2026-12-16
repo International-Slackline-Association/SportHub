@@ -57,14 +57,12 @@ export default function RecordCategoryPicker({ recordCategories, name = 'categor
           </Button>
         );
       },
-      size: 40,
     }),
     columnHelper.accessor('group', {
       header: 'Group',
       enableColumnFilter: true,
       meta: { filterVariant: 'select', filterIncludeAll: true, filterOptions: RECORD_CATEGORY_GROUPS.map(g => ({ value: g, label: g })) },
       sortingFn: (a, b) => RECORD_CATEGORY_GROUPS.indexOf(a.original.group) - RECORD_CATEGORY_GROUPS.indexOf(b.original.group),
-      size: 60,
     }),
     columnHelper.accessor('name', {
       header: 'Name',
@@ -76,14 +74,12 @@ export default function RecordCategoryPicker({ recordCategories, name = 'categor
           {info.row.original.description && <span className="text-xs text-default">{info.row.original.description}</span>}
         </div>
       ),
-      size: 220,
     }),
     columnHelper.accessor('status', {
       header: 'Status',
       enableColumnFilter: true,
       meta: { filterVariant: 'select', filterIncludeAll: true, filterOptions: statusOptions },
       cell: info => statusLabel(info.getValue()),
-      size: 60,
     }),
   ], [field.value, statusOptions]);
 

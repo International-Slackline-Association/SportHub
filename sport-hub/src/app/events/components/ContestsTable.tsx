@@ -142,7 +142,6 @@ const columns = [
       <Country countryCode={info.getValue() ?? ''} />
     ),
     meta: { filterVariant: 'country' },
-    size: 120,
   }),
   columnHelper.accessor("discipline", {
     id: "discipline",
@@ -172,11 +171,9 @@ const columns = [
     ),
     filterFn: (row, columnId, filterValue: string) => row.getValue<string>(columnId) === filterValue,
     meta: { filterVariant: 'contest-gender', filterIncludeAll: true },
-    size: 72,
   }),
   columnHelper.accessor("prize", {
     header: "Prize (€)",
-    size: 72,
   }),
   columnHelper.accessor("contestSize", {
     id: "size",
@@ -186,7 +183,6 @@ const columns = [
       <ContestSize value={info.getValue()} />
     ),
     meta: { filterVariant: 'contest-size', filterIncludeAll: true },
-    size: 120,
   }),
   columnHelper.accessor("results", {
     id: "results",
@@ -210,7 +206,6 @@ const columns = [
         </Link>
       );
     },
-    size: 120,
   }),
 ];
 
