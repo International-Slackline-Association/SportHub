@@ -258,7 +258,12 @@ export function getContestSortKey({ discipline, contestId }: ContestFormValues |
   return `Contest:${disciplineEnumValue}:${contestId}`;
 }
 
-export function transformContestFormToRecord(contestForm: ContestFormValues, eventId: string, contestIndex: number): ContestRecord {
+export function transformContestFormToRecord(
+  contestForm: ContestFormValues,
+  eventId: string,
+  contestIndex: number,
+  previous?: ContestRecord,
+): ContestRecord {
   const {
     contestId,
     discipline,
@@ -277,7 +282,14 @@ export function transformContestFormToRecord(contestForm: ContestFormValues, eve
   const normalizedEndDate = endDate || normalizedStartDate;
   const contestDate = normalizedEndDate || normalizedStartDate;
 
+  // Editing an event deletes and recreates its contests, so keep the stored
+  // fields the form does not carry (info link, images, city). The legacy prize
+  // field is dropped: the form's value is now in `prize`.
+  const stored: Record<string, unknown> = { ...previous };
+  delete stored.totalPrizeValue;
+
   return {
+    ...stored,
     eventId,
     sortKey: getContestSortKey(contestForm),
     contestId,
@@ -304,11 +316,12 @@ export async function createContestFromForm(
   eventId: string, 
   contestForm: ContestFormValues, 
   contestIndex: number, 
-  updateContestCount: boolean = false
+  updateContestCount: boolean = false,
+  previous?: ContestRecord,
 ): Promise<ContestRecord> {
   const { contestId } = contestForm;
 
-  const contestRecord = transformContestFormToRecord(contestForm, eventId, contestIndex);
+  const contestRecord = transformContestFormToRecord(contestForm, eventId, contestIndex, previous);
 
   console.log(`Creating contest ${contestId} for event ${eventId}`);
 

@@ -1,5 +1,5 @@
 'use client';
-import { Alert, Badge } from '@slacklineinternational/onsight/react';
+import { Alert } from '@slacklineinternational/onsight/react';
 
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -74,7 +74,6 @@ export default function UserAutocomplete<TFormValues>({
 
   const currentUser = users?.find((user: UserProfileRecord) => user.userId === formikValueUserId);
   const isUnknownUser = formikValueUserId == "" && currentFormValueUserName != "";
-  const isPendingUser = !currentUser && currentFormValueUserName != "";
 
   let caption = "";
   if (isUnknownUser) {
@@ -88,20 +87,14 @@ export default function UserAutocomplete<TFormValues>({
     return (
       <div className="stack gap-1">
         <span className="isa-label">Name</span>
-        {isPendingUser ? (
-          <span className="isa-input min-w-32 bg-subtle">
-            {currentFormValueUserName} <Badge>New</Badge>
-          </span>
-        ) : (
-          <a
-            href={`/athlete/${formikValueUserId}`}
-            className="isa-input min-w-32 bg-subtle text-link underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {currentFormValueUserName || formikValueUserId}
-          </a>
-        )}
+        <a
+          href={`/athlete/${formikValueUserId}`}
+          className="isa-input min-w-32 bg-subtle text-link underline"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {currentFormValueUserName || formikValueUserId}
+        </a>
       </div>
     );
   }

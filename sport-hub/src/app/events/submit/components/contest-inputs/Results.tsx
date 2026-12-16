@@ -38,9 +38,9 @@ const AthleteListItem = ({
   const currentNumContestants = Array.isArray(currentResults) ? currentResults.length : 0;
 
   return (
-    <div className="grid grid-cols-12 gap-4 items-end">
+    <div className="flex flex-col gap-4 md:grid md:grid-cols-12 md:items-end">
       <FormikNumberField
-        className="col-span-1"
+        className="md:col-span-1"
         id={`${athleteFormKey}.rank`}
         label="Rank"
         min={1}
@@ -53,11 +53,11 @@ const AthleteListItem = ({
           setFieldValue(`${athleteFormKey}.rank`, rank);
         }}
       />
-      <div className="col-span-4">
+      <div className="md:col-span-4">
         <UserAutocomplete formKey={athleteFormKey} readOnlyIfSet={!!formValueUserId} />
       </div>
       <FormikNumberField
-        className="col-span-2"
+        className="md:col-span-2"
         id={`${athleteFormKey}.isaPoints`}
         label="Points"
         min={1}
@@ -66,21 +66,25 @@ const AthleteListItem = ({
         tooltip={isAdmin ? undefined : 'Calculated from rank, contest size and number of athletes'}
       />
       <FormikTextField
-        className="col-span-4"
+        className="md:col-span-4"
         id={`${athleteFormKey}.stats`}
         label="Stats"
         name={`${athleteFormKey}.stats`}
         tooltip="Data relevant to placement. Varies by discipline e.g. line length, time, etc."
       />
-      {!formValueUserId && <NewAthlete formKey={athleteFormKey} typedName={getIn(values, `${athleteFormKey}.name`) ?? ''} />}
       <Button
-        className="col-span-1 h-fit"
+        className="self-end md:col-span-1 h-fit"
         onClick={onDelete}
         type="button"
         variant="danger-secondary"
       >
         <TrashIcon/>
       </Button>
+      {!formValueUserId && (
+        <div className="empty:hidden md:col-span-12">
+          <NewAthlete formKey={athleteFormKey} typedName={getIn(values, `${athleteFormKey}.name`) ?? ''} />
+        </div>
+      )}
     </div>
   );
 };

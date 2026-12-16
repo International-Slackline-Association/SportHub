@@ -281,7 +281,10 @@ export async function updateEvent(eventId: string, values: EventSubmissionFormVa
     if (previousContests.length > 0) {
       await Promise.all(previousContests.map((c) => deleteContestAndParticipationRecords(eventId, c.contestId, c.sortKey)));
     }
-    await Promise.all(contests.map((contestForm, idx) => createContestFromForm(eventId, contestForm, idx)));
+    await Promise.all(contests.map((contestForm, idx) => {
+      const previous = previousContests.find(c => !!c.contestId && c.contestId === contestForm.contestId);
+      return createContestFromForm(eventId, contestForm, idx, false, previous);
+    }));
 
     if (isMigration) {
       console.log(`[updateEvent] migrated old-format event`);
