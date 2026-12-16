@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ContestRecord } from '../relational-types';
 import { transformContestFormToRecord } from '../event-contest-service';
-import { contestPrize, contestRecordToFormValues, followEventCity, storedContestId } from '../../utils/contests';
+import { carriedContest, contestPrize, contestRecordToFormValues, followEventCity, storedContestId } from '../../utils/contests';
 import { isContestDateInSeason, resolveSeasonYears } from '../../utils/season';
 
 // A contest as saved before #181: the prize is `totalPrizeValue`, and it has
@@ -81,4 +81,10 @@ test('a contest follows the event to a new city, unless it had its own', () => {
   assert.equal(followEventCity(stored, 'laax', 'Zurich').city, 'Zurich');
   assert.equal(followEventCity(stored, 'Flims', 'Zurich').city, 'Laax');
   assert.equal(followEventCity({ ...stored, city: undefined }, 'Laax', 'Zurich').city, undefined);
+});
+
+test('every contest saved to a legacy event gets its city, new ones included', () => {
+  assert.equal(carriedContest('Event:2026-05-01', undefined, 'Laax', 'Laax')?.city, 'Laax');
+  assert.equal(carriedContest('Event:2026-05-01', { ...stored, city: undefined }, undefined, 'Laax')?.city, 'Laax');
+  assert.equal(carriedContest('event-1', undefined, 'Laax', 'Laax'), undefined);
 });

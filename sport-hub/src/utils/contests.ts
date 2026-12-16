@@ -51,6 +51,20 @@ export const followEventCity = (contest: ContestRecord, oldCity?: string, newCit
     ? { ...contest, city: newCity }
     : contest;
 
+/**
+ * What to carry into a recreated contest. Legacy events (`Event:...` ids) only
+ * show contests that store the event's city, so every saved contest gets it.
+ */
+export const carriedContest = (
+  eventId: string,
+  previous: ContestRecord | undefined,
+  oldCity?: string,
+  newCity?: string,
+): ContestRecord | undefined => {
+  if (eventId.startsWith('Event:')) return { ...previous, city: newCity } as ContestRecord;
+  return previous && followEventCity(previous, oldCity, newCity);
+};
+
 /** A stored contest as the values of the edit event form. */
 export const contestRecordToFormValues = (
   c: ContestRecord,
