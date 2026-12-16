@@ -23,15 +23,6 @@ export default async function AdminPage() {
     >
       <div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {can('events:create') && (
-            <GridSection
-              color="blue"
-              title="Submit Event"
-              href="/events/submit"
-              content="Create and publish new events, contests, or competitions"
-            />
-          )}
-
           {can('events:edit') && (
             <GridSection
               color="green"

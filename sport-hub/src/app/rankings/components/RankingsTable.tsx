@@ -1,15 +1,15 @@
 "use client";
-import { Alert, SelectField, Spinner, Tooltip } from '@slacklineinternational/onsight/react';
+import { Alert, Spinner, Tooltip } from '@slacklineinternational/onsight/react';
 
 import { createColumnHelper } from '@tanstack/react-table';
 import { AthleteRanking } from '@lib/data-services';
 import Table from '@ui/Table';
-import { ageCategoryFilterFn } from '@ui/Table/TableFilterFields';
+import { accentInsensitiveTextFilterFn, ageCategoryFilterFn } from '@ui/Table/TableFilterFields';
 import { useClientMediaQuery } from '@utils/useClientMediaQuery';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { CountryFlag } from '@ui/CountryFlag';
-import { DisciplineDropdown, RankingsGenderDropdown } from '@ui/Form';
+import { DisciplineDropdown, RankingsGenderDropdown, SeasonSelectField } from '@ui/Form';
 import { DISCIPLINE_DATA, MAP_DISCIPLINE_ENUM_TO_NAME } from '@utils/consts';
 import { cn } from '@utils/cn';
 import { AthleteParticipationRecord } from '@lib/relational-types';
@@ -70,6 +70,7 @@ const columns = [
     enableSorting: false,
     header: 'Name',
     cell: info => <NameCell athlete={info.row.original} />,
+    filterFn: accentInsensitiveTextFilterFn,
     meta: { filterVariant: 'text', filterPlaceholder: 'Enter athlete name' },
   }),
   columnHelper.accessor('age', {
@@ -103,16 +104,6 @@ const columns = [
   }),
 ];
 
-const FIRST_COMP_YEAR = 2017;
-const CURRENT_YEAR = new Date().getFullYear();
-const YEAR_OPTIONS = [
-  { value: 'LAST_3_YEARS', label: 'Last 3 Years' },
-  ...Array.from({ length: CURRENT_YEAR - FIRST_COMP_YEAR + 1 }, (_, i) => {
-    const y = String(CURRENT_YEAR - i);
-    return { value: y, label: y };
-  }),
-];
-
 type RankingsTableProps = {
   discipline: Discipline;
   gender: Gender;
@@ -141,7 +132,7 @@ const RankingsTable = ({
     queryKey: ['rankings', season, disciplineEnumValue, gender],
     queryFn: async () => {
       const params = new URLSearchParams();
-      if (season !== 'LAST_3_YEARS') params.set('year', season);
+      if (season !== 'LAST_3_YEARS') params.set('season', season);
       if (disciplineEnumValue) params.set('discipline', String(disciplineEnumValue));
       if (gender === 'MEN' || gender === 'WOMEN') params.set('gender', gender);
 
@@ -172,16 +163,11 @@ const RankingsTable = ({
         <Table
           extraFilters={
             <>
-              <SelectField
+              <SeasonSelectField
                 id="rankings-season"
-                label="Season"
                 value={season}
-                onChange={e => onChangeSeason(e.target.value)}
-              >
-                {YEAR_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </SelectField>
+                onChange={onChangeSeason}
+              />
               <DisciplineDropdown
                 id="rankings-discipline"
                 initialValue={String(disciplineEnumValue)}

@@ -2,14 +2,13 @@
 import Link from 'next/link';
 
 import { AthleteRanking } from "@lib/data-services";
-import { Avatar } from '@ui/Avatar';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { cn } from '@utils/cn';
 import { Discipline } from '@ui/Badge';
 import { CountryFlag } from '@ui/CountryFlag';
 import { StackedMediaCard } from '@ui/StackedMediaCard';
 import sectionStyles from '@ui/featuredSections.module.css';
-import { Alert, Button, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
+import { Alert, Avatar, Button, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
 import { useQuery } from "@tanstack/react-query";
 
 export interface FeaturedAthleteCardProps {
@@ -25,28 +24,22 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
     profileImage,
     surname,
     userId,
+    gender,
   } = athlete;
 
-  const displayName = fullName || `${name} ${surname || ""}`.trim();
-  const abbreviatedName = `${name.toUpperCase().charAt(0)}${surname?.toUpperCase().charAt(0) || ""}`;
+  const displayName = fullName || [name, surname].filter(Boolean).join(' ');
   const href = `/athlete/${userId}`;
 
 
   return (
     <StackedMediaCard
-      className="px-4 pt-8"
       media={
-        <Avatar
-          alt={displayName}
-          defaultLabel={abbreviatedName}
-          image={profileImage}
-          size="small"
-        />
+        <Avatar decorative name={displayName} size="large" src={profileImage} />
       }
       desktopDirection="horizontal"
       mobileDirection="vertical"
     >
-      <div className="stack gap-1 items-center">
+      <div className="flex flex-col gap-1 items-center justify-center">
         <div className="flex flex-row items-center gap-2">
           <h3>{fullName}</h3>
           {country && (
@@ -55,13 +48,14 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
         </div>
         <div className={cn("contents", "flex-row", "gap-2", "sm:flex")}>
           {disciplines.map((discipline) => (
-            <Discipline variant={discipline} key={discipline} />
+            <Discipline variant={discipline} gender={gender} key={discipline} />
           ))}
         </div>
         <Button
           as={Link}
           variant="secondary"
           href={href}
+          size="small"
         >
           View Profile
         </Button>

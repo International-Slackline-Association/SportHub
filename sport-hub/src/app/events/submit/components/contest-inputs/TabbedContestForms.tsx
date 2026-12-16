@@ -76,7 +76,13 @@ export default function TabbedContestForms({
           const contestKey = `contests[${activeContestIdx}]`;
 
           const createNewContest = () => {
-            push({ ...initialContestValues, contestId: generateContestId() });
+            push({
+              ...initialContestValues,
+              contestId: generateContestId(),
+              // Most contests run on the event's days; the organizer can still change them.
+              startDate: values.event.startDate,
+              endDate: values.event.endDate,
+            });
             setActiveContestIdx(activeContestIdx + 1);
           };
 

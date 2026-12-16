@@ -4,10 +4,10 @@ import { Alert, Spinner } from '@slacklineinternational/onsight/react';
 import { createColumnHelper } from '@tanstack/react-table';
 import Table, { type RowClassContext } from '@ui/Table';
 import styles from './styles.module.css';
-import { ContestData } from "@lib/data-services";
+import { ContestRecord } from "@lib/relational-types";
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { DISCIPLINE_DATA, MAP_CONTEST_GENDER_ENUM_TO_NAME } from '@utils/consts';
+import { DISCIPLINE_DATA } from '@utils/consts';
 import { dateFilterFn } from '@ui/Table/TableFilterFields';
 import filterStyles from '@ui/Table/filters.module.css';
 import { useClientMediaQuery } from '@utils/useClientMediaQuery';
@@ -34,8 +34,8 @@ const normalizeGroupDate = (value: string | null | undefined) => {
   return normalizeGroupField(raw);
 };
 
-const buildContestGroupKey = (contest: ContestData) => {
-  const eventName = normalizeGroupField(contest.name);
+const buildContestGroupKey = (contest: ContestRecord) => {
+  const eventName = normalizeGroupField(contest.eventName);
   const country = normalizeGroupField(contest.country);
   const date = normalizeGroupDate(contest.startDate);
 
@@ -44,7 +44,7 @@ const buildContestGroupKey = (contest: ContestData) => {
 
 // Contests of one competition stay in one visual group. Onsight Table has no
 // row class, so this table opts into the isa-table markup that can take one.
-const getRowClassName = ({ row, allRows, globalIndex }: RowClassContext<ContestData>) => {
+const getRowClassName = ({ row, allRows, globalIndex }: RowClassContext<ContestRecord>) => {
   const currentKey = buildContestGroupKey(row.original);
   const previousKey = globalIndex > 0 ? buildContestGroupKey(allRows[globalIndex - 1].original) : '';
   const nextKey = globalIndex < allRows.length - 1 ? buildContestGroupKey(allRows[globalIndex + 1].original) : '';
@@ -57,33 +57,33 @@ const getRowClassName = ({ row, allRows, globalIndex }: RowClassContext<ContestD
   return styles.groupedContestRow;
 };
 
-const columnHelper = createColumnHelper<ContestData>();
+const columnHelper = createColumnHelper<ContestRecord>();
 const columns = [
   // Mobile: single stacked column
   columnHelper.display({
     id: 'event',
     header: 'Competition',
     cell: info => {
-      const { name, startDate, endDate, contestSize, country, discipline, athletes, eventId } = info.row.original;
+      const { eventName, startDate, endDate, contestId, contestSize, country, discipline, results, eventId } = info.row.original;
       const d = String(discipline);
       const disciplineData = DISCIPLINE_DATA[d as keyof typeof DISCIPLINE_DATA]
         ?? Object.values(DISCIPLINE_DATA).find(e => e.enumValue === Number(d));
-      const winner = athletes?.find(a => a.place === '1');
-      const genderKey = MAP_CONTEST_GENDER_ENUM_TO_NAME[info.row.original.gender];
+      const winner = results?.find(r => r.rank === 1);
+      const genderKey = info.row.original.gender;
       const formattedDate = formatDateRange(new Date(startDate), new Date(endDate || startDate));
       return (
         <div className="grid grid-flow-row grid-cols-6">
           <span className="text-sm col-span-2 self-center">{formattedDate}</span>
           {winner && (
-            <Link href={`/athlete/${winner?.userId}`} className="text-link hover:underline col-span-4 text-sm justify-self-end">
+            <Link href={`/athlete/${winner.id}`} className="text-link hover:underline col-span-4 text-sm justify-self-end">
               {kebabCaseToTitleCase(winner.name)}
             </Link>
           )}
 
           <div className='col-span-6 self-center flex flex-row items-center gap-2'>
-            <CountryFlag country={country} size={16} iconOnly />
-            <Link href={`/events/${eventId}`} className="text-link hover:underline font-medium col-span-5">
-              {name}
+            <CountryFlag country={country ?? ''} size={16} iconOnly />
+            <Link href={`/events/${eventId}?contest=${contestId}`} className="text-link hover:underline font-medium col-span-5">
+              {eventName}
             </Link>
           </div>
 
@@ -104,7 +104,7 @@ const columns = [
       );
     },
   }),
-  columnHelper.accessor("name", {
+  columnHelper.accessor("eventName", {
     enableColumnFilter: true,
     header: "Competition Name",
     meta: {
@@ -112,13 +112,13 @@ const columns = [
       filterClassName: filterStyles.competitionNameFilter,
     },
     filterFn: "includesString",
-    cell: (info) => (
-      <Link href={`/events/${info.row.original.eventId}`} className="text-link hover:underline">
-        {info.getValue()}
+    cell: ({ getValue, row: { original: { eventId, contestId } } }) => (
+      <Link href={`/events/${eventId}?contest=${contestId}`} className="text-link hover:underline">
+        {getValue()}
       </Link>
     ),
   }),
-  columnHelper.accessor(({ startDate, endDate }: ContestData) => {
+  columnHelper.accessor(({ startDate, endDate }: ContestRecord) => {
     return { startDate, endDate };
   }, {
     enableColumnFilter: true,
@@ -140,7 +140,7 @@ const columns = [
     enableColumnFilter: true,
     header: "Country",
     cell: info => (
-      <Country countryCode={info.getValue()} />
+      <Country countryCode={info.getValue() ?? ''} />
     ),
     meta: { filterVariant: 'country' },
     size: 120,
@@ -164,11 +164,7 @@ const columns = [
       );
     },
   }),
-  columnHelper.accessor((row: ContestData) => {
-    const key = MAP_CONTEST_GENDER_ENUM_TO_NAME[row.gender];
-    const labels: Record<string, string> = { MIXED: "Mixed", MEN_ONLY: "Men", WOMEN_ONLY: "Women" };
-    return labels[key] ?? key ?? String(row.gender);
-  }, {
+  columnHelper.accessor("gender", {
     id: "gender",
     enableColumnFilter: true,
     header: "Gender",
@@ -193,20 +189,22 @@ const columns = [
     meta: { filterVariant: 'contest-size', filterIncludeAll: true },
     size: 120,
   }),
-  columnHelper.accessor("athletes", {
+  columnHelper.accessor("results", {
+    id: "results",
     header: "Winner",
     cell: info => {
-      const athletes = info.getValue();
-      if (!athletes || athletes.length === 0) return "No results";
+      const results = info.getValue();
+      if (!results || results.length === 0) return "No results";
 
-      // Find the winner (place "1")
-      const winner = athletes.find(athlete => athlete.place === "1");
+      const winner = results.find(result => result.rank === 1);
       if (!winner) return "TBD";
 
-      const displayName = kebabCaseToTitleCase(`${winner.name} ${winner.surname || ''}`);
+      const displayName = kebabCaseToTitleCase(winner.name);
+      if (!winner.id) return displayName;
+
       return (
         <Link
-          href={`/athlete/${winner.userId}`}
+          href={`/athlete/${winner.id}`}
           className="text-link hover:text-link-hover hover:underline font-medium"
         >
           {displayName}
@@ -217,7 +215,7 @@ const columns = [
   }),
 ];
 
-const ContestsTable = ({ initialData }: { initialData?: ContestData[] }) => {
+const ContestsTable = ({ initialData }: { initialData?: ContestRecord[] }) => {
   const { isDesktop } = useClientMediaQuery();
   const { error, data = [], isError, isLoading, isSuccess } = useQuery({
     queryKey: ['events'],
@@ -250,19 +248,18 @@ const ContestsTable = ({ initialData }: { initialData?: ContestData[] }) => {
                 { id: "eventDateRange", value: { startDate: "", endDate: dateToday } },
               ],
               columnOrder: isDesktop
-                ? ['name', 'eventDateRange', 'country', 'discipline', 'gender', 'prize', 'size', 'athletes', 'verified']
+                ? ['eventName', 'eventDateRange', 'country', 'discipline', 'gender', 'prize', 'size', 'results']
                 : ['event'],
               columnVisibility: {
                 event:      !isDesktop,
-                name:       !!isDesktop,
+                eventName:  !!isDesktop,
                 eventDateRange:  !!isDesktop,
                 country:    !!isDesktop,
                 discipline: !!isDesktop,
                 gender:     !!isDesktop,
                 prize:      !!isDesktop,
                 size:       !!isDesktop,
-                athletes:   !!isDesktop,
-                verified:   !!isDesktop,
+                results:    !!isDesktop,
               },
             },
           }}
