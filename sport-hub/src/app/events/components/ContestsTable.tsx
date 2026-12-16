@@ -133,7 +133,6 @@ const columns = [
       const { startDate, endDate } = info.row.original;
       return formatDateRange(new Date(startDate), new Date(endDate || startDate));
     },
-    size: 120,
   }),
   columnHelper.accessor('country', {
     id: "country",

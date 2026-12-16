@@ -36,13 +36,8 @@ declare module "@tanstack/react-table" {
     dateFilterShowUpcomingToggle?: boolean;
     /** Optional class on the filter control (e.g. flex grow for a text filter). */
     filterClassName?: string;
-    /**
-     * Width of the column as CSS, such as "12rem" or "30%". Passed to the Onsight Table.
-     * A length is also applied as min-width, so the column is never narrower; the table scrolls instead.
-     * A percentage is only a preference, because browsers ignore a percentage min-width on table cells.
-     * Not TanStack's `size`, which this table uses (size: 0) to hide filter-only columns.
-     */
-    width?: string;
+    /** The column only drives a filter and is never shown in the table. */
+    filterOnly?: boolean;
   }
 }
 
@@ -80,11 +75,11 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
     pageSize: options?.initialState?.pagination?.pageSize ?? 10,
   });
 
-  // Automatically hide columns declared with size: 0 (used for filter-only columns)
+  // Hide filter-only columns
   const autoColumnVisibility = useMemo<VisibilityState>(() => {
     const hidden: VisibilityState = {};
     for (const col of options?.columns ?? []) {
-      if (col.size === 0) {
+      if (col.meta?.filterOnly) {
         const id =
           (col as { id?: string }).id ??
           (col as { accessorKey?: unknown }).accessorKey as string | undefined;
@@ -145,7 +140,8 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
         : null,
       sortable: column.getCanSort(),
       rowHeader: index === 0,
-      width: column.columnDef.meta?.width,
+      // A column's TanStack `size` is its width in pixels; without one it sizes to its content
+      width: column.columnDef.size ? `${column.columnDef.size}px` : undefined,
       render: (_row: TData, rowIndex: number) => {
         const cell = visibleRows[rowIndex]?.getVisibleCells().find((item) => item.column.id === column.id);
         return cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null;
@@ -155,7 +151,7 @@ const Table = <TData,>({ extraFilters, options, title, label = "Table", rowClass
   // Auto table layout ignores `width` once the content is wider than the container, and the Onsight
   // Table has no per-column style hook, so add the min-width with a rule on the header cell.
   const minWidthRules = columns
-    .map(({ width }, index) => width && !width.includes("%")
+    .map(({ width }, index) => width
       ? `.${tableClass} > thead > tr > :nth-child(${index + 1}) { min-width: ${width}; }`
       : "")
     .join("");

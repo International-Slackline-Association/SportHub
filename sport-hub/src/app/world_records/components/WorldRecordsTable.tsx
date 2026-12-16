@@ -57,8 +57,7 @@ const sharedColumns = [
     header: 'Athlete',
     enableColumnFilter: true,
     filterFn: 'arrIncludes',
-    meta: { filterVariant: 'autocomplete' },
-    size: 0,
+    meta: { filterOnly: true, filterVariant: 'autocomplete' },
   }),
   columnHelper.accessor(athleteCountriesAccessor, {
     id: 'country',
@@ -83,8 +82,7 @@ const sharedColumns = [
     header: 'Show',
     enableColumnFilter: true,
     filterFn: multiSelectFilterFn,
-    meta: { filterVariant: 'multi-select', filterOptions: STANDING_OPTIONS },
-    size: 0,
+    meta: { filterOnly: true, filterVariant: 'multi-select', filterOptions: STANDING_OPTIONS },
   }),
 ] as const;
 
