@@ -50,7 +50,7 @@ const sharedColumns = [
     ),
     meta: { filterVariant: 'autocomplete' },
   }),
-  // Filter only (size 0 hides the column): pick one athlete, rows with them pass
+  // Filter only (never shown): pick one athlete, rows with them pass
   columnHelper.accessor(athleteNameListAccessor, {
     id: 'athlete',
     header: 'Athlete',
@@ -74,7 +74,7 @@ const sharedColumns = [
     cell: genderCellFormatter,
     meta: { filterVariant: 'record-gender' },
   }),
-  // Filter only (size 0 hides the column): any combination of standings
+  // Filter only (never shown): any combination of standings
   columnHelper.accessor('standing', {
     header: 'Show',
     enableColumnFilter: true,
