@@ -11,9 +11,8 @@ export default function UserFormFields({ isEditMode = false }: UserFormFieldsPro
         id="id"
         label="User ID"
         name="id"
-        placeholder={isEditMode ? undefined : "Auto-generated if empty"}
-        disabled={isEditMode}
-        title={isEditMode ? "User ID cannot be changed after creation" : undefined}
+        placeholder="Auto-generated"
+        disabled
       />
       <FormikTextField
         id="isaId"

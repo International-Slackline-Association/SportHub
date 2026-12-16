@@ -2,21 +2,27 @@
 @import '@slacklineinternational/onsight/fonts.css';
 @import '@slacklineinternational/onsight/tailwind.css';
 @import '@slacklineinternational/onsight/components.css' layer(components);
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
-html {
-  height: 100%;
-}
+@layer base {
+  html {
+    height: 100%;
+  }
 
-body {
-  background-color: var(--isa-color-surface-default);
-  color: var(--isa-color-text-default);
-  font-family: var(--isa-font-family-body);
-  margin: 0;
-  padding: 0;
-  min-width: 320px;
+  body {
+    background-color: var(--isa-color-surface-default);
+    color: var(--isa-color-text-default);
+    font-family: var(--isa-font-family-body);
+    margin: 0;
+    padding: 0;
+    min-width: 320px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: var(--isa-font-weight-semibold);
+  }
 }
 
 /* The home hero stacks two pictures to crossfade. Onsight sizes every img in
@@ -65,4 +71,11 @@ footer.isa-footer.sport-hub-footer .sport-hub-footer__brand {
   grid-row: 1;
   justify-self: end;
   align-self: center;
+}
+
+/* Workaround for an Onsight bug: the menu drawer sits inside the brand header in
+   the DOM, so it inherits the header's white focus ring on a light panel.
+   Remove once fixed upstream. */
+.isa-header .isa-drawer {
+  --isa-focus-color: var(--isa-color-border-focus);
 }

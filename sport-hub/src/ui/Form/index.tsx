@@ -6,6 +6,7 @@ export * from './commonOptions';
 export { default as DisciplineDropdown } from './DisciplineDropdown';
 export { RankingsGenderDropdown, ContestsGenderDropdown, RecordsGenderDropdown } from './GenderDropdown';
 export { default as ContestSizeDropdown } from './ContestSizeDropdown';
+export { default as SeasonSelectField } from './SeasonSelectField';
 export { LinkFieldArray } from './LinkFieldArray';
 
 export const FormikSubmitButton = ({ children }: PropsWithChildren) => {

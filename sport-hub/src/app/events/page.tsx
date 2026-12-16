@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ContestsTable from "./components/ContestsTable";
-import { ContestData, getContestsData } from "@lib/data-services";
+import { getContestsData } from "@lib/data-services";
+import { ContestRecord } from "@lib/relational-types";
 import PageLayout from "@ui/PageLayout";
 import { FeaturedEventSection } from "@ui/FeaturedEventCard";
 import { randomS3Image } from "@utils/images";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic'
 
-const getFeaturedEvents = (allEvents: ContestData[]) => {
+const getFeaturedEvents = (allEvents: ContestRecord[]) => {
   const featuredEvents = allEvents
     .filter(event => {
         const hasProfileImage = !!event.thumbnailUrl;
@@ -22,7 +23,7 @@ const getFeaturedEvents = (allEvents: ContestData[]) => {
       });
 
   // Up to three events, never the same event name twice
-  return pickDistinct(featuredEvents, event => event.name);
+  return pickDistinct(featuredEvents, event => event.eventName);
 };
 
 export default async function Page() {

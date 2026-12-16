@@ -68,7 +68,7 @@
   background-color: var(--isa-color-surface-subtle);
   border: 1px solid var(--isa-color-border-default);
   border-radius: 4px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--isa-font-family-mono);
   font-size: 12px;
 }
 
