@@ -176,7 +176,7 @@ const columns = [
     size: 72,
   }),
   columnHelper.accessor("prize", {
-    header: "Total Event Prize Value (€)",
+    header: "Prize (€)",
     size: 72,
   }),
   columnHelper.accessor("contestSize", {
