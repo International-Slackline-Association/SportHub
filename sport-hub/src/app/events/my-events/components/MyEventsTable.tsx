@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { submitEventForApproval, withdrawEventFromApproval } from "../../submit/actions";
-import { COUNTRIES, countryDisplayName } from "@utils/countries";
+import { countryDisplayName } from "@utils/countries";
 import { formatDate, formatDateRangeShort } from "@utils/dates";
 import { Badge, Button, EmptyState, Table, type BadgeCategoryColor, type BadgeStatusColor } from '@slacklineinternational/onsight/react';
 import { Discipline } from "@ui/Badge";
@@ -13,13 +14,24 @@ export const statusColor: Record<EventStatus, BadgeCategoryColor | BadgeStatusCo
   cancelled: "danger",
 };
 
+/** Drafts may not have dates or a location yet: show a dash instead of "Invalid Date". */
+export const myEventDates = (event: Record<string, unknown>) =>
+  event.startDate
+    ? formatDateRangeShort(new Date(event.startDate as string), new Date((event.endDate || event.startDate) as string))
+    : "—";
+
+export const myEventLocation = (event: Record<string, unknown>) =>
+  [event.city, event.country ? countryDisplayName(String(event.country)) : ""].filter(Boolean).join(", ") || "—";
+
 export const MyEventActions = ({ eventId, status }: { eventId: string, status: EventStatus }) => (
   <div className="flex gap-2 flex-wrap">
     {status === "draft" && (
       <>
         <form action={async () => {
           "use server";
-          await submitEventForApproval(eventId);
+          const result = await submitEventForApproval(eventId);
+          // An unfinished draft opens on its Review step, which shows what is missing
+          if (result.incomplete) redirect(`/events/my-events/${eventId}/edit?step=review`);
         }}>
           <Button
             size="small"
@@ -107,16 +119,12 @@ export const MyEventsTable = ({ events }: {events: Record<string, unknown>[]}) =
         {
           key: "dates",
           header: "Dates",
-          render: (event) => formatDateRangeShort(new Date(event.startDate as string), new Date(event.endDate as string)),
+          render: myEventDates,
         },
         {
           key: "location",
           header: "Location",
-          render: (event) => {
-            const countryCode = String(event.country ?? "");
-            const countryName = countryDisplayName(countryCode);
-            return `${event.city}, ${countryName}`;
-          },
+          render: myEventLocation,
         },
         {
           key: "disciplines",

@@ -13,7 +13,7 @@ import {
   scoreEditMode,
   withServerPoints,
 } from '../event-submission';
-import { eventSubmissionValidationSchema, type ContestFormValues, type EventSubmissionFormValues } from '../../app/events/submit/types';
+import { eventDraftValidationSchema, eventSubmissionValidationSchema, firstValidationError, type ContestFormValues, type EventSubmissionFormValues } from '../../app/events/submit/types';
 import { getContestSortKey, isPublishedEventStatus, transformContestFormToRecord } from '../event-contest-service';
 
 const TODAY = new Date('2026-06-15T12:00:00');
@@ -204,4 +204,31 @@ test('legacy events without a status count as published', () => {
   assert.equal(isPublishedEventStatus('pending'), false);
   assert.equal(isPublishedEventStatus('draft'), false);
   assert.equal(isPublishedEventStatus('cancelled'), false);
+});
+
+/* Drafts ------------------------------------------------------------------- */
+
+const emptyDraft = (eventName: string, contests: ContestFormValues[] = []): EventSubmissionFormValues => ({
+  event: { eventName, city: '', country: '', startDate: '', endDate: '', website: '', links: [] },
+  contests,
+});
+
+test('a draft only needs an event name', async () => {
+  assert.equal(await firstValidationError(eventDraftValidationSchema, emptyDraft('Test Games')), null);
+  assert.match(await firstValidationError(eventDraftValidationSchema, emptyDraft('')) ?? '', /Event name is required/);
+});
+
+test('a draft contest needs a discipline but nothing else', async () => {
+  const halfContest = { contestId: 'c1', discipline: 'TRICKLINE_AERIAL', gender: '', ageCategory: '', contestSize: '', judgingSystem: '', results: [{ id: 'a1', name: 'Athlete One' }] } as unknown as ContestFormValues;
+  assert.equal(await firstValidationError(eventDraftValidationSchema, emptyDraft('Test Games', [halfContest])), null);
+  const noDiscipline = { ...halfContest, discipline: '' } as ContestFormValues;
+  assert.match(await firstValidationError(eventDraftValidationSchema, emptyDraft('Test Games', [noDiscipline])) ?? '', /discipline/);
+});
+
+test('a draft still rejects malformed values and the full schema rejects an unfinished draft', async () => {
+  const badDates = emptyDraft('Test Games');
+  badDates.event.startDate = '2026-07-02';
+  badDates.event.endDate = '2026-07-01';
+  assert.match(await firstValidationError(eventDraftValidationSchema, badDates) ?? '', /date must be on or (before|after)/);
+  assert.notEqual(await firstValidationError(eventSubmissionValidationSchema, emptyDraft('Test Games')), null);
 });

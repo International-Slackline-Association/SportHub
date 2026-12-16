@@ -73,9 +73,9 @@ mailer into its own small PR first.
 
 | # | PR | Size | Content |
 |---|---|---|---|
-| 18 | Evaluation data and admin assignment | M | One evaluation per event with a World Cup/Championship contest, stored outside the events table (own table, to be agreed in review); admin picks evaluators (any user) once the event's results are published; email with link. |
-| 19 | Evaluation form | M | Logged-in form: 10 statements (5-point scale), comment, overall rating; reminder via the daily job after 1 week, closes after 2 weeks. |
-| 20 | Consolidation | S | Admin view of all answers (averages per statement), consolidated text, "send to organizer" (private). |
+| 18 | Audit data and admin assignment | M | One audit per event with a World Cup/Championship contest, stored outside the events table (own table, to be agreed in review); admin picks one ISA official (any user); email with link. |
+| 19 | Audit form | M | Logged-in form following the ISA Official Audit v1.0: 13 pass/fail compliance checks, 24 items scored 0-5 with descriptors, weighted subtotals and total (max 240) and classification calculated, final decision, strengths / critical issues / recommendations; reminder via the daily job after 1 week, due 2 weeks after the event. |
+| 20 | Admin review and sending | S | Admin view of the audit, "send to organizer" (private). Decision is recorded only; no effect on level or points. |
 
 ## Order and dependencies
 

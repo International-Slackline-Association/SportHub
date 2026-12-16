@@ -16,7 +16,7 @@ import type {
 } from './relational-types';
 import type { ContestFormValues, EventFormValues } from 'src/app/events/submit/types';
 import type { EventStatus } from 'src/app/events/my-events/page';
-import { roleHasPermission } from 'src/types/rbac';
+import { sortContests } from '@utils/contests';
 
 /********************************************************************************
  * 
@@ -35,10 +35,13 @@ function generateEventId(): string {
 /**
  * Create new event (metadata record only)
  */
-export async function createEventFromForm(eventForm: EventFormValues, contests: ContestFormValues[]): Promise<EventMetadataRecord> {
+export async function createEventFromForm(
+  eventForm: EventFormValues,
+  contests: ContestFormValues[],
+  status: Extract<EventStatus, 'draft' | 'pending'>,
+): Promise<EventMetadataRecord> {
   // Get current user for audit trail
   const session = await auth();
-  const isAdmin = roleHasPermission(session?.user?.roles, 'events:edit');
 
   // Transform form data to database format
   const eventId = generateEventId();
@@ -48,12 +51,12 @@ export async function createEventFromForm(eventForm: EventFormValues, contests: 
     sortKey: 'Metadata',
     createdAt: new Date().getTime(),
     updatedAt: new Date().getTime(),
-    status: isAdmin ? 'draft' : 'pending' as EventStatus,
+    status,
     createdBy: session?.user?.id || '',
     createdByName: session?.user?.name || 'unknown',
     contestCount: contests?.length,
     disciplines: [...new Set(contests.map(c => c.discipline))],
-    ...(!isAdmin && { submittedForApprovalAt: new Date().getTime() }),
+    ...(status === 'pending' && { submittedForApprovalAt: new Date().getTime() }),
   };
 
   console.log(`Creating event ${eventId} with status=${eventMetadataRecord.status} createdBy=${session?.user?.id}`);
@@ -190,9 +193,7 @@ export async function getAssembledEvent(
     const contests = (isLegacyEventId
       ? allContests.filter((c) => c.city?.toLowerCase() === metadata.city?.toLowerCase())
       : allContests
-    ).sort(
-      (a, b) => (a.contestIndex || 0) - (b.contestIndex || 0)
-    );
+    ).sort(sortContests);
 
     return { success: true, event: { ...metadataOnly, contests } };
   } catch (error) {
@@ -258,14 +259,25 @@ export function getContestSortKey({ discipline, contestId }: ContestFormValues |
 }
 
 export function transformContestFormToRecord(contestForm: ContestFormValues, eventId: string, contestIndex: number): ContestRecord {
-  const { contestId, discipline, startDate, endDate, results = [] } = contestForm;
+  const {
+    contestId,
+    discipline,
+    startDate,
+    endDate,
+    results = [],
+    gender,
+    ageCategory,
+    judgingSystem,
+    contestSize,
+    totalPrizeValue,
+    judges,
+  } = contestForm;
 
   const normalizedStartDate = startDate || '';
   const normalizedEndDate = endDate || normalizedStartDate;
   const contestDate = normalizedEndDate || normalizedStartDate;
 
   return {
-    ...contestForm,
     eventId,
     sortKey: getContestSortKey(contestForm),
     contestId,
@@ -275,6 +287,12 @@ export function transformContestFormToRecord(contestForm: ContestFormValues, eve
     contestDate,
     dateSortKey: `${contestDate}#${eventId}`,
     discipline,
+    gender: gender as ContestGender,
+    ageCategory,
+    judgingSystem,
+    contestSize,
+    prize: totalPrizeValue,
+    judges,
     results,
   };
 }

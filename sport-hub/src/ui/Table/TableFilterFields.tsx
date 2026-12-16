@@ -4,6 +4,7 @@ import { COUNTRIES } from "@utils/countries";
 import { ContestsGenderDropdown, ContestSizeDropdown, DisciplineDropdown, RecordsGenderDropdown } from "@ui/Form";
 import { useState } from "react";
 import styles from "./filters.module.css";
+import { searchIncludes } from "@utils/strings";
 
 type DateRangeFilterValue = { startDate?: string; endDate?: string } | undefined;
 type DateRangeRowValue = { startDate?: string; endDate?: string };
@@ -30,6 +31,17 @@ export const ageCategoryFilterFn = <TData,>(
   return true;
 };
 ageCategoryFilterFn.autoRemove = (val: unknown) => !val;
+
+export const accentInsensitiveTextFilterFn = <TData,>(
+  row: Row<TData>,
+  columnId: string,
+  filterValue: string,
+): boolean => {
+  if (!filterValue) return true;
+  const cell = row.getValue<unknown>(columnId);
+  return searchIncludes(String(cell ?? ''), filterValue);
+};
+accentInsensitiveTextFilterFn.autoRemove = (val: unknown) => !val;
 
 function isValidIsoDate(raw: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(raw);

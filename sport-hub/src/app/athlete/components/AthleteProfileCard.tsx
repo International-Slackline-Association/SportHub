@@ -22,6 +22,7 @@ export const AthleteProfileCard = ({ disciplines, ...athleteProfile }: AthletePr
     userSubTypes,
     userId,
     athleteSlug,
+    gender,
   } = athleteProfile;
 
   // Calculate age from birthdate
@@ -43,13 +44,12 @@ export const AthleteProfileCard = ({ disciplines, ...athleteProfile }: AthletePr
 
   const profileImage = profileUrl || thumbnailUrl || undefined;
 
-  const displayName = `${name} ${surname || ""}`.trim();
-  const abbreviatedName = `${name?.toUpperCase().charAt(0)}${surname?.toUpperCase().charAt(0) || ""}`;
+  const displayName = [name, surname].filter(Boolean).join(" ");
 
   return (
     <StackedMediaCard
       className={styles.athleteProfileCard}
-      media={<ProfileMediaLinks avatarDefaultLabel={abbreviatedName} profileImage={profileImage} links={links} shareUrl={publicProfilePath} />}
+      media={<ProfileMediaLinks name={displayName} profileImage={profileImage} links={links} shareUrl={publicProfilePath} />}
       desktopDirection="horizontal"
       mobileDirection="vertical"
     >
@@ -76,7 +76,7 @@ export const AthleteProfileCard = ({ disciplines, ...athleteProfile }: AthletePr
             value={(
               <span className="flex flex-row flex-wrap gap-1">
                 {disciplines?.map(discipline => (
-                  <Discipline key={discipline} variant={discipline as Discipline} />
+                  <Discipline key={discipline} variant={discipline as Discipline} gender={gender} />
                 ))}
               </span>
             )}
