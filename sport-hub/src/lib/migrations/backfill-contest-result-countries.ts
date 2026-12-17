@@ -25,7 +25,6 @@
 
 import { dynamodb, USERS_TABLE } from '../dynamodb';
 import { putEventItem, scanAllEventItems } from '../event-contest-service';
-import { getReferenceUserById } from '../reference-db-service';
 import { isIocCountry, normalizeCountryToIoc } from '@utils/countries';
 import type { ContestRecord, ContestResult, PendingScoreEditRecord, UserProfileRecord } from '../relational-types';
 
@@ -84,10 +83,9 @@ async function resolveCountry(
     return refCache.get(isaUsersId);
   }
 
-  const refUser = await getReferenceUserById(isaUsersId);
-  const fromRef = toStoredIoc(refUser?.country);
-  refCache.set(isaUsersId, fromRef);
-  return fromRef;
+  // TODO: The next time we need to run this script.
+  // Check reference DB again via isa-users API
+  return undefined;
 }
 
 async function enrichResults(

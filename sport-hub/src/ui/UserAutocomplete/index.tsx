@@ -4,7 +4,7 @@ import { Alert, Badge } from '@slacklineinternational/onsight/react';
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getIn, useFormikContext } from 'formik';
-import FormikAutocomplete, { FormikAutocompleteProps } from '@ui/Form/FormikAutocomplete';
+import FormikAutocomplete from '@ui/Form/FormikAutocomplete';
 import { UserProfileRecord } from '@lib/relational-types';
 import { searchIncludes } from '@utils/strings';
 
