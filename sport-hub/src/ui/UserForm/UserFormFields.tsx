@@ -1,10 +1,6 @@
 import { FormikSelectField, FormikTextField, countryCodeOptions, userGenderOptions } from '@ui/Form';
 
-interface UserFormFieldsProps {
-  isEditMode?: boolean;
-}
-
-export default function UserFormFields({ isEditMode = false }: UserFormFieldsProps) {
+export default function UserFormFields() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
       <FormikTextField
