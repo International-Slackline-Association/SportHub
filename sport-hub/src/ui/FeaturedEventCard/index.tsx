@@ -55,6 +55,8 @@ export const FeaturedEventCard = ({ event }: FeaturedEventCardProps) => {
 };
 
 export const FeaturedEventSection = ({ events }: { events: ContestRecord[] }) => {
+  if (events.length === 0) return null;
+
   return (
     <section className={sectionStyles.section}>
       <h2 className={sectionStyles.sectionTitle}>Featured Competitions</h2>
