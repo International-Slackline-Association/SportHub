@@ -12,7 +12,7 @@
  * No database or Next.js imports, so it can be unit tested with a fake fetch.
  */
 
-import { createHash } from 'node:crypto';
+import { createHash } from 'crypto';
 import { DEFAULT_ISA_TOKEN_URL, clearIsaTokenCache, isaAccessToken, type IsaClientCredentials } from './isa-oauth';
 
 export const DEFAULT_ISA_USERS_API_URL = 'https://account-api.slacklineinternational.org';
