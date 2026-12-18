@@ -12,6 +12,7 @@ import {
 import {
   MAP_DISCIPLINE_ENUM_TO_NAME,
 } from '@utils/consts';
+import { contestPrize, contestRecordToFormValues } from '@utils/contests';
 import EditEventClient from './EditEventClient';
 import { roleHasPermission } from 'src/types/rbac';
 
@@ -31,7 +32,7 @@ function oldContestToFormValues(c: ContestRecord): ContestFormValues {
     judgingSystem: '' as ContestFormValues['judgingSystem'],
     contestSize: (c.contestSize as ContestFormValues['contestSize']) || '' as ContestFormValues['contestSize'],
     contestId: c.contestId || "",
-    totalPrizeValue: c.prize || undefined,
+    totalPrizeValue: contestPrize(c),
     startDate: c.startDate,
     endDate: c.endDate,
     judges: [],
@@ -88,19 +89,7 @@ export default async function EditEventPage({ params, searchParams }: Props) {
         city: event.city || "",
         organizer: { id: event.createdBy || '', name: event.createdByName || '' },
       },
-      contests: contests.map((c): ContestFormValues => ({
-        contestId: c.contestId,
-        startDate: c.startDate || eventData.startDate || "",
-        endDate: c.endDate || eventData.endDate || "",
-        discipline: c.discipline,
-        gender: c.gender as ContestFormValues['gender'],
-        ageCategory: (c.ageCategory ?? '') as ContestFormValues['ageCategory'],
-        judgingSystem: (c.judgingSystem ?? '') as ContestFormValues['judgingSystem'],
-        contestSize: (c.contestSize ?? '') as ContestFormValues['contestSize'],
-        totalPrizeValue: c.prize,
-        judges: c.judges,
-        results: c.results,
-      })),
+      contests: contests.map(c => contestRecordToFormValues(c, eventData)),
     };
   } else {
     // Old-format event (no Metadata record) — admins only
