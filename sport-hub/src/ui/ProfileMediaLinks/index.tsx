@@ -1,9 +1,11 @@
-import { Avatar } from '@slacklineinternational/onsight/react';
 import { cn } from '@utils/cn';
 import ClipBoardButton from './ClipboardButton';
+import { ProfileAvatar } from './ProfileAvatar';
 import { SocialIcon } from 'react-social-icons';
 
 type ProfileMediaLinksProps = {
+  /** Image shown when profileImage fails to load. */
+  fallbackImage?: string;
   isSquare?: boolean;
   links?: string[];
   /** Name the avatar takes its initials from when there is no image. */
@@ -14,6 +16,7 @@ type ProfileMediaLinksProps = {
 }
 
 export const ProfileMediaLinks = ({
+  fallbackImage,
   isSquare,
   name,
   profileImage,
@@ -22,7 +25,7 @@ export const ProfileMediaLinks = ({
 }: ProfileMediaLinksProps) => {
   return (
     <div className={cn("flex flex-col", "items-center", "gap-4")}>
-      <Avatar decorative name={name} size="xlarge" square={isSquare} src={profileImage} />
+      <ProfileAvatar fallbackImage={fallbackImage} isSquare={isSquare} name={name} src={profileImage} />
       <div className="flex flex-row">
         {links?.map((link, index) => {
           const formattedLink = link.startsWith('http') ? link : `https://${link}`;
