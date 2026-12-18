@@ -1,4 +1,5 @@
-import { auth } from "@lib/auth"
+import NextAuth from "next-auth"
+import { authConfig } from "@lib/auth.config"
 import type { NextAuthRequest } from "next-auth"
 import { NextResponse } from "next/server"
 import { isGeneralAdmin, roleHasPermission, type Permission, type UserSubType } from "./types/rbac"
@@ -76,6 +77,8 @@ function guard(req: NextAuthRequest): NextResponse {
 // Every response from here may carry auth cookies (the refreshed session, or
 // the csrf and callback-url cookies on redirects), so no shared cache may
 // store it.
+const { auth } = NextAuth(authConfig)
+
 export default auth((req) => {
   const res = guard(req)
   res.headers.set('Cache-Control', 'private, no-store')

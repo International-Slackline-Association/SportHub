@@ -1,9 +1,8 @@
 import NextAuth from "next-auth"
-import Cognito from "next-auth/providers/cognito"
 import { getUserAccess, getUserSubTypes } from './rbac-service'
 import { ensureUserExists, enrichUserFromIsaUsers } from './onboarding'
 import { getUserByEmail } from './user-service'
-import type { Role, Permission, UserSubType } from '../types/rbac'
+import { authConfig } from './auth.config'
 
 // Validate required environment variables at runtime (not during build)
 // During build, secrets may not be available yet - they're only needed when server actually runs
@@ -35,13 +34,6 @@ if (globalThis.window === undefined && process.env.NODE_ENV !== 'production') {
   })
 }
 
-const cognitoConfigured = !!(
-  process.env.COGNITO_CLIENT_ID &&
-  process.env.COGNITO_CLIENT_SECRET &&
-  process.env.COGNITO_REGION &&
-  process.env.COGNITO_USER_POOL_ID
-)
-
 /**
  * Version of the roles stored in the session token. Sessions with another
  * (or no) version reload their roles once, without signing out.
@@ -51,22 +43,9 @@ const cognitoConfigured = !!(
 const ROLES_VERSION = 2
 
 export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
-  basePath: "/api/auth",
-  secret: process.env.AUTH_SECRET,
-  providers: cognitoConfigured ? [
-    Cognito({
-      clientId: process.env.COGNITO_CLIENT_ID!,
-      clientSecret: process.env.COGNITO_CLIENT_SECRET!,
-      issuer: `https://cognito-idp.${process.env.COGNITO_REGION}.amazonaws.com/${process.env.COGNITO_USER_POOL_ID}`,
-      // Only using scopes enabled in Cognito
-      authorization: {
-        params: {
-          scope: "openid email"
-        }
-      }
-    })
-  ] : [],
+  ...authConfig,
   callbacks: {
+    ...authConfig.callbacks,
     async jwt({ token, account, profile, trigger }) {
       // Re-fetch subtypes when session is explicitly updated (e.g. after becomeOrganizer)
       if (trigger === 'update' && token.sportHubUserId) {
@@ -148,44 +127,5 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
       }
       return token
     },
-    async session({ session, token }) {
-      // Pass token data to session
-      if (token) {
-        // Use SportHub user ID as the primary session ID (SportHubID:xxx)
-        // Falls back to Cognito sub if onboarding failed
-        session.user.id = (token.sportHubUserId as string) || (token.sub as string)
-        session.user.cognitoSub = token.sub as string  // Keep Cognito sub for debugging
-        session.user.email = token.email as string
-        // Note: name and image not available without profile scope from Cognito
-        session.accessToken = token.accessToken as string
-        session.idToken = token.idToken as string
-
-        // Pass roles, permissions, and sub-types to session
-        session.user.roles = (token.roles as Role[] | undefined) ?? []
-        session.user.permissions = (token.permissions as Permission[]) || []
-        session.user.userSubTypes = (token.userSubTypes as UserSubType[]) || []
-      }
-      return session
-    }
   },
-  pages: {
-    signIn: '/auth/signin',
-    error: '/auth/error',
-  },
-  session: {
-    strategy: "jwt",
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  },
-  cookies: {
-    sessionToken: {
-      name: `${process.env.NODE_ENV === 'production' ? '__Secure-' : ''}next-auth.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        secure: process.env.NODE_ENV === 'production',
-      },
-    },
-  },
-  trustHost: true,
 })
