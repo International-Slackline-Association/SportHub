@@ -13,7 +13,6 @@ const linkClassName = 'text-link hover:text-link-hover hover:underline font-medi
 const columns = [
   columnHelper.accessor('rank', {
     header: 'Place',
-    size: 48,
   }),
   columnHelper.accessor('name', {
     header: 'Athlete',
@@ -39,7 +38,6 @@ const columns = [
         </div>
       );
     },
-    size: 180,
   }),
   columnHelper.accessor('isaPoints', {
     header: 'Points',
@@ -47,7 +45,6 @@ const columns = [
       const value = info.getValue();
       return Number.isFinite(value) ? value : '—';
     },
-    size: 72,
   }),
 ];
 

@@ -72,7 +72,6 @@ const AthleteJudgedContestsTable = ({ userId, judgedContests }: AthleteJudgedCon
             const role = info.getValue();
             return role ? snakeCaseToTitleCase(role) : 'Judge';
           },
-          size: 80,
         },
       ),
       columnHelper.accessor(row => row.contestSize ?? '', {
@@ -83,14 +82,12 @@ const AthleteJudgedContestsTable = ({ userId, judgedContests }: AthleteJudgedCon
           <ContestSize value={info.getValue()} variant="normal" />
         ),
         meta: { filterVariant: 'contest-size', filterIncludeAll: true },
-        size: 100,
       }),
       columnHelper.accessor(row => new Date(row.endDate || row.startDate), {
         id: 'date',
         header: 'Date',
         sortingFn: 'datetime',
         cell: info => formatDate(info.getValue()),
-        size: 60,
       }),
     ];
   }, [userId]);

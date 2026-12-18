@@ -15,7 +15,7 @@ const recordColumnHelper = createColumnHelper<RecordCategoryTableItem>();
 /** World record categories. Click a name to see, modify or delete the category. */
 export function RecordCategoriesTable({ categories }: { categories: RecordCategoryTableItem[] }) {
   const columns = useMemo(() => [
-    recordColumnHelper.accessor('order', { header: '#', size: 20 }),
+    recordColumnHelper.accessor('order', { header: '#' }),
     recordColumnHelper.accessor('name', {
       header: 'Category',
       enableColumnFilter: true,
@@ -26,26 +26,22 @@ export function RecordCategoriesTable({ categories }: { categories: RecordCatego
           {info.row.original.description && <span className="text-xs text-default">{info.row.original.description}</span>}
         </div>
       ),
-      size: 220,
     }),
     recordColumnHelper.accessor('group', {
       header: 'Group',
       enableColumnFilter: true,
       meta: { filterVariant: 'select', filterIncludeAll: true, filterOptions: RECORD_CATEGORY_GROUPS.map(g => ({ value: g, label: g })) },
       sortingFn: (a, b) => RECORD_CATEGORY_GROUPS.indexOf(a.original.group) - RECORD_CATEGORY_GROUPS.indexOf(b.original.group),
-      size: 60,
     }),
     recordColumnHelper.accessor('unit', {
       header: 'Unit',
       cell: info => <span className="whitespace-nowrap">{info.getValue()} · {info.row.original.direction} is better</span>,
-      size: 80,
     }),
     recordColumnHelper.accessor('status', {
       header: 'Status',
       enableColumnFilter: true,
       meta: { filterVariant: 'select', filterIncludeAll: true, filterOptions: RECORD_STATUS_OPTIONS },
       cell: info => statusLabel(info.getValue()),
-      size: 60,
     }),
   ], []);
 
@@ -65,7 +61,7 @@ const firstColumnHelper = createColumnHelper<FirstCategoryTableItem>();
 /** World first disciplines. Click a name to see, modify or delete the discipline. */
 export function FirstCategoriesTable({ categories }: { categories: FirstCategoryTableItem[] }) {
   const columns = useMemo(() => [
-    firstColumnHelper.accessor('order', { header: '#', size: 20 }),
+    firstColumnHelper.accessor('order', { header: '#' }),
     firstColumnHelper.accessor('name', {
       header: 'Discipline',
       cell: info => (
@@ -74,12 +70,10 @@ export function FirstCategoriesTable({ categories }: { categories: FirstCategory
           {info.row.original.terminationRule && <span className="text-xs text-default">{info.row.original.terminationRule}</span>}
         </div>
       ),
-      size: 220,
     }),
     firstColumnHelper.accessor('status', {
       header: 'Status',
       cell: info => statusLabel(info.getValue()),
-      size: 60,
     }),
   ], []);
 
