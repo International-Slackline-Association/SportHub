@@ -54,7 +54,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       prize: totalPrize || undefined,
       profileUrl: (event.profileUrl as string | undefined) || (eventContests[0]?.profileUrl as string | undefined),
       thumbnailUrl: (event.thumbnailUrl as string | undefined) || (eventContests[0]?.thumbnailUrl as string | undefined),
-      verified: false,
+      verified: event.status === 'published',
       website: event.contests?.[0]?.infoUrl as string,
       links: event.links,
     };
