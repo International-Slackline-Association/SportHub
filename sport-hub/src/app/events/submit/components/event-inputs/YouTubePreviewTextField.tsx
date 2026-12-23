@@ -5,27 +5,7 @@ import Image from 'next/image';
 import { EventSubmissionFormValues } from '../../types';
 import { FormikTextField } from '@ui/Form';
 import styles from './styles.module.css'
-
-// Extract YouTube video ID from various URL formats
-export function extractYouTubeId(url: string): string | null {
-  if (!url) return null;
-
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
-    /(?:youtu\.be\/)([^&\n?#]+)/,
-    /youtube\.com\/embed\/([^&\n?#]+)/,
-    /youtube\.com\/v\/([^&\n?#]+)/,
-  ];
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match && match[1]) {
-      return match[1];
-    }
-  }
-
-  return null;
-}
+import { extractYouTubeId } from '@utils/urls';
 
 export default function YouTubePreviewTextField() {
   const {

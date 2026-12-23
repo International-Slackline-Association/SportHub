@@ -10,30 +10,10 @@ import { formatDateRange } from '@utils/dates';
 import Link from 'next/link';
 import { NameLink } from 'src/app/events/[eventId]/components/ContestAbout';
 import { extractDomain } from '@utils/strings';
+import { extractYouTubeId } from '@utils/urls';
 
 const linkClassName = 'text-link hover:text-link-hover hover:underline font-medium';
 const missingImageSrc = '/static/images/missing-event-image.svg';
-
-// Duplicate from YouTubePreviewTextField for server
-export function extractYouTubeId(url: string): string | null {
-  if (!url) return null;
-
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
-    /(?:youtu\.be\/)([^&\n?#]+)/,
-    /youtube\.com\/embed\/([^&\n?#]+)/,
-    /youtube\.com\/v\/([^&\n?#]+)/,
-  ];
-
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match && match[1]) {
-      return match[1];
-    }
-  }
-
-  return null;
-}
 
 type EventLike = Partial<EventRecord> & {
 	startDate: string;
@@ -71,7 +51,6 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 		links,
 		profileUrl,
 		thumbnailUrl,
-		verified,
 		organizers,
 	} = event;
 
@@ -106,7 +85,7 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 							label="Co-Organizers"
 							value={(
 								<div className="flex flex-row gap-2">
-									{coorganizers?.map((user: EventOrganizer) => <NameLink {...user} />)}
+									{coorganizers?.map((user: EventOrganizer) => <NameLink key={user.userId} {...user} />)}
 								</div>
 							)}
 						/>

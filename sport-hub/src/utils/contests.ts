@@ -23,6 +23,16 @@ const getContestSizeIndex = ({ contestSize }: ContestRecord) => contestSizeOrder
 const genderOrder = Object.values(MAP_CONTEST_GENDER_ENUM_TO_NAME).reverse();
 const getGenderIndex = ({ gender }: ContestRecord) => genderOrder.indexOf(gender as ContestGender);
 
+/** Map TJS competition rule metadata to SportHub `judgingSystem`. */
+export function judgingSystemFromTjsRule(
+  ruleId: number | undefined,
+  ruleName: string | undefined,
+): JudgingSystem {
+  if (ruleId === 4 || ruleName === 'TJS v4.0') return 'TJS_V4';
+  if (ruleName) return ruleName as JudgingSystem;
+  return 'OTHER';
+}
+
 export const sortContests = (a: ContestRecord, b: ContestRecord) => {
   const contestSizeDiff = getContestSizeIndex(a) - getContestSizeIndex(b);
   if (contestSizeDiff !== 0) {
