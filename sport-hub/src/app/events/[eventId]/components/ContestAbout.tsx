@@ -3,29 +3,23 @@ import { AgeCategory, ContestSize, Discipline, Gender } from "@ui/Badge";
 import { ContestJudge, ContestRecord, EventOrganizer } from "@lib/relational-types";
 import Link from "next/link";
 import { LabelValuePair } from "@ui/LabelValuePair";
+import { judgingSystemOptions } from "@ui/Form/commonOptions";
 
-const NameLink = (user: (ContestJudge | EventOrganizer) & { isPending?: boolean; id?: string }) => {
+export const NameLink = (user: (ContestJudge | EventOrganizer) & { id?: string }) => {
   const id = user.id || user.userId || "";
-  const { name, isPending } = user;
-
-  if (isPending) {
-    return (
-      <span className="border-strong bg-status-warning-bg text-status-warning-fg italic">
-        {name} (Pending)
-      </span>
-    );
-  }
+  const pending = user.pendingUser;
+  const name = pending ? `${pending.name} ${pending.surname}`.trim() : user.name;
 
   if (id) {
     return (
-      <Link href={`/athlete/${id}`} className="text-link hover:underline">
+      <Link className={"text-link hover:underline"} href={`/athlete/${encodeURIComponent(id)}`}>
         {name}
       </Link>
     );
   }
 
   return (
-    <span className="border-strong">{name}</span>
+    <span>{name}</span>
   );
 };
 
@@ -37,7 +31,6 @@ export const ContestAbout = ({ contest }: { contest: ContestRecord }) => {
     gender,
     judges = [],
     judgingSystem,
-    organizers = [],
     prize
   } = contest;
   const disciplineKey = MAP_DISCIPLINE_ENUM_TO_NAME[Number(discipline)];
@@ -50,21 +43,15 @@ export const ContestAbout = ({ contest }: { contest: ContestRecord }) => {
         <LabelValuePair label="Age Category" value={<AgeCategory variant={(ageCategory || "") as AgeCategory} />} />
         <LabelValuePair label="Contest Size" value={<ContestSize value={contestSize as ContestType} />} />
         <LabelValuePair label="Total Prize Value" value={prize ? `${prize} Euro` : "N/A"} />
-        <LabelValuePair label="Judging System" value={judgingSystem || "Not Available"} />
+        <LabelValuePair label="Judging System" value={
+          judgingSystemOptions.find(option => option.value === judgingSystem)?.label || "Not Available"}
+        />
       </div>
       <LabelValuePair 
         label="Judges" 
         value={
           <div className="flex flex-row flex-wrap gap-4">
             {judges.map(NameLink)}
-          </div>
-        }
-      />
-      <LabelValuePair 
-        label="Organizers" 
-        value={
-          <div className="flex flex-row flex-wrap gap-4">
-            {organizers.map(NameLink)}
           </div>
         }
       />

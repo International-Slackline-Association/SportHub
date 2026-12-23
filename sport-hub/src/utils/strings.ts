@@ -36,3 +36,7 @@ export function searchIncludes(haystack: string, needle: string): boolean {
   if (!needle.trim()) return true;
   return normalizeForSearch(haystack).includes(normalizeForSearch(needle));
 }
+
+export function extractDomain(url: string) {
+  return url.replace(/^(?:https?:\/\/)?(?:[^\/]+\.)?([^.\/]+\.[^.\/]+).*$/, "$1");
+}

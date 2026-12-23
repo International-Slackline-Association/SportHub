@@ -22,7 +22,13 @@ export const ProfileMediaLinks = ({
 }: ProfileMediaLinksProps) => {
   return (
     <div className={cn("flex flex-col", "items-center", "gap-4")}>
-      <Avatar decorative name={name} size="xlarge" square={isSquare} src={profileImage} />
+      <Avatar
+        decorative
+        name={name}
+        size="xlarge"
+        square={isSquare}
+        src={profileImage}
+      />
       <div className="flex flex-row">
         {links?.map((link, index) => {
           const formattedLink = link.startsWith('http') ? link : `https://${link}`;
