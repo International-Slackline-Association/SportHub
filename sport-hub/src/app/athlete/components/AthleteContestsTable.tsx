@@ -34,7 +34,6 @@ const columnHelper = createColumnHelper<AthleteContest>();
 const columns = [
   columnHelper.accessor('rank', {
     header: 'Rank',
-    size: 40,
   }),
   columnHelper.accessor('discipline', {
     id: 'discipline',
@@ -63,7 +62,6 @@ const columns = [
       <ContestSize value={info.getValue()} variant="normal" />
     ),
     meta: { filterVariant: 'contest-size', filterIncludeAll: true },
-    size: 100,
   }),
   columnHelper.accessor('eventName', {
     enableColumnFilter: true,
@@ -96,14 +94,12 @@ const columns = [
   }),
   columnHelper.accessor('points', {
     header: 'Points',
-    size: 40,
   }),
   columnHelper.accessor(row => new Date(row.dates), {
     id: 'date',
     header: 'Date',
     sortingFn: 'datetime',
     cell: info => formatDate(info.getValue()),
-    size: 60,
   }),
 ];
 

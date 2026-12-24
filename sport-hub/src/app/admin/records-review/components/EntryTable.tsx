@@ -52,13 +52,12 @@ export default function EntryTable({ rows, showStatus = false, showKind = false,
       .map(s => ({ value: s, label: DISPLAY_STATUS_LABELS[s] }));
 
     return [
-      // Filter-only column (size 0 hides it): one search box over the text columns
+      // Filter-only column (never shown): one search box over the text columns
       ...(filterable ? [columnHelper.accessor(r => `${r.category} ${r.claim} ${r.athletes} ${r.claimant}`, {
         id: 'search',
         header: 'Search',
         enableColumnFilter: true,
-        meta: { filterVariant: 'text', filterPlaceholder: 'Category, athlete, claimant…' },
-        size: 0,
+        meta: { filterOnly: true, filterVariant: 'text', filterPlaceholder: 'Category, athlete, claimant…' },
       })] : []),
       ...(showKind ? [columnHelper.accessor('kind', {
         header: 'Kind',

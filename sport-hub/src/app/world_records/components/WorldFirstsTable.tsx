@@ -28,13 +28,11 @@ const sharedColumns = [
     header: 'Category',
     enableColumnFilter: true,
     meta: { filterVariant: 'select', filterIncludeAll: true },
-    size: 60,
   }),
   columnHelper.accessor('trickName', {
     header: 'Trick',
     enableColumnFilter: true,
     meta: { filterVariant: 'autocomplete' },
-    size: 100,
   }),
   columnHelper.accessor(athleteCountriesAccessor, {
     id: 'country',
@@ -44,7 +42,6 @@ const sharedColumns = [
     sortingFn: countriesSortingFn,
     filterFn: 'arrIncludes',
     meta: { filterVariant: 'select', filterIncludeAll: true },
-    size: 80,
   }),
   columnHelper.accessor('gender', {
     header: 'Gender',
@@ -52,7 +49,6 @@ const sharedColumns = [
     filterFn: genderFilterFn,
     cell: genderCellFormatter,
     meta: { filterVariant: 'record-gender' },
-    size: 40,
   }),
 ];
 
@@ -89,24 +85,21 @@ const columns = [
     },
   }),
   // Desktop-only columns
-  columnHelper.accessor('date', { header: 'Date', sortingFn: dateSortingFn, size: 40 }),
+  columnHelper.accessor('date', { header: 'Date', sortingFn: dateSortingFn }),
   columnHelper.accessor(athleteNamesAccessor, {
     id: 'name',
     header: 'Name',
     cell: athleteNamesCellFormatter,
-    size: 100,
   }),
   columnHelper.accessor('links', {
     header: "Links",
     cell: linkCellFormatter,
-    size: 40,
   }),
   // Admins only: Edit button in its own column, outside the Links column
   columnHelper.display({
     id: 'edit',
     header: 'Admin',
     cell: info => <AdminEditButton entry={info.row.original} />,
-    size: 40,
   }),
   // Shared filterable columns
   ...sharedColumns,

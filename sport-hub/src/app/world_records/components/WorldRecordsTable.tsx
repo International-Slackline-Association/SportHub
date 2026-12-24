@@ -49,16 +49,14 @@ const sharedColumns = [
       </div>
     ),
     meta: { filterVariant: 'autocomplete' },
-    size: 160,
   }),
-  // Filter only (size 0 hides the column): pick one athlete, rows with them pass
+  // Filter only (never shown): pick one athlete, rows with them pass
   columnHelper.accessor(athleteNameListAccessor, {
     id: 'athlete',
     header: 'Athlete',
     enableColumnFilter: true,
     filterFn: 'arrIncludes',
-    meta: { filterVariant: 'autocomplete' },
-    size: 0,
+    meta: { filterOnly: true, filterVariant: 'autocomplete' },
   }),
   columnHelper.accessor(athleteCountriesAccessor, {
     id: 'country',
@@ -68,7 +66,6 @@ const sharedColumns = [
     sortingFn: countriesSortingFn,
     filterFn: 'arrIncludes',
     meta: { filterVariant: 'select', filterIncludeAll: true },
-    size: 80,
   }),
   columnHelper.accessor('gender', {
     header: 'Gender',
@@ -76,15 +73,13 @@ const sharedColumns = [
     filterFn: genderFilterFn,
     cell: genderCellFormatter,
     meta: { filterVariant: 'record-gender' },
-    size: 40,
   }),
-  // Filter only (size 0 hides the column): any combination of standings
+  // Filter only (never shown): any combination of standings
   columnHelper.accessor('standing', {
     header: 'Show',
     enableColumnFilter: true,
     filterFn: multiSelectFilterFn,
-    meta: { filterVariant: 'multi-select', filterOptions: STANDING_OPTIONS },
-    size: 0,
+    meta: { filterOnly: true, filterVariant: 'multi-select', filterOptions: STANDING_OPTIONS },
   }),
 ] as const;
 
@@ -121,25 +116,22 @@ const columns = [
     },
   }),
   // Desktop-only columns
-  columnHelper.accessor('date', { header: 'Date', sortingFn: dateSortingFn, size: 40 }),
-  columnHelper.accessor('value', { header: 'Record', size: 80 }),
+  columnHelper.accessor('date', { header: 'Date', sortingFn: dateSortingFn }),
+  columnHelper.accessor('value', { header: 'Record' }),
   columnHelper.accessor(athleteNamesAccessor, {
     id: 'name',
     header: 'Name',
     cell: athleteNamesCellFormatter,
-    size: 100,
   }),
   columnHelper.accessor('links', {
     header: "Links",
     cell: linkCellFormatter,
-    size: 40,
   }),
   // Admins only: Edit button in its own column, outside the Links column
   columnHelper.display({
     id: 'edit',
     header: 'Admin',
     cell: info => <AdminEditButton entry={info.row.original} />,
-    size: 40,
   }),
   // Shared filterable columns
   ...sharedColumns,
