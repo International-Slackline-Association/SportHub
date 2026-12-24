@@ -4,6 +4,7 @@ import { getEvent } from '../../../submit/actions';
 import { requireEventSubmitter } from '@lib/authorization';
 import { auth } from '@lib/auth';
 import { EventSubmissionFormValues } from '../../../submit/types';
+import { contestPrize } from '@utils/contests';
 import EditScoresClient from './EditScoresClient';
 import { roleHasPermission } from 'src/types/rbac';
 
@@ -51,7 +52,7 @@ export default async function EditScoresPage({ params }: Props) {
       gender: c.gender as Gender,
       ageCategory: c.ageCategory as AgeCategory,
       contestSize: c.contestSize as ContestType,
-      totalPrizeValue: c.prize,
+      totalPrizeValue: contestPrize(c),
       judges: c.judges || [],
       results: c.results || [],
     })),

@@ -79,7 +79,7 @@ const UpdateUserForm = ({
     >
       {({ dirty }) => (
         <Form>
-          <UserFormFields isEditMode={true} />
+          <UserFormFields />
           {showSubmitButton && <FormikSubmitButton />}
           {(apiError && !dirty) && <div className="text-danger mt-2">{apiError}</div>}
           {(apiSuccess && !dirty) && <div className="text-success mt-2">User updated successfully!</div>}

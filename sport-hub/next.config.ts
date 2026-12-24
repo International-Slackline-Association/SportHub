@@ -31,6 +31,10 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'slacklinesport.org',
       },
+      {
+        protocol: 'https',
+        hostname: 'slackline-tjs.com',
+      },
     ],
   },
   // Fonts and images the certificate PDFs read from disk at runtime

@@ -5,6 +5,7 @@ import { ContestRecord } from "@lib/relational-types";
 import PageLayout from "@ui/PageLayout";
 import { FeaturedEventSection } from "@ui/FeaturedEventCard";
 import { randomS3Image } from "@utils/images";
+import { pickDistinct } from "@utils/featured";
 
 export const metadata: Metadata = {
   title: 'SportHub - Events',
@@ -21,23 +22,8 @@ const getFeaturedEvents = (allEvents: ContestRecord[]) => {
         return hasProfileImage && isRecent;
       });
 
-  const randomIndex = () => Math.floor(Math.random() * featuredEvents.length);
-
-  // Avoid selecting the same event
-  let selectedEvents: ContestRecord[];
-  let hasDuplicateEvent;
-  do {
-    selectedEvents = [
-      featuredEvents[randomIndex()],
-      featuredEvents[randomIndex()],
-      featuredEvents[randomIndex()],
-    ];
-    hasDuplicateEvent = selectedEvents.some((comp, index) => {
-      return selectedEvents.findIndex(c => c.eventName === comp.eventName) !== index;
-    });
-  } while (hasDuplicateEvent);
-
-  return selectedEvents;
+  // Up to three events, never the same event name twice
+  return pickDistinct(featuredEvents, event => event.eventName);
 };
 
 export default async function Page() {

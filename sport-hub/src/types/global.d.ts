@@ -68,4 +68,12 @@ type ContestType = "WORLD_CHAMPIONSHIP" | "WORLD_CUP" | "MASTERS" | "GRAND_SLAM"
 /** Contests, and world records / firsts (MIXED only for joint performances of men and women). */
 type ContestGender = "MIXED" | "MEN_ONLY" | "WOMEN_ONLY";
 
-type JudgingSystem = "ISA_FREESTYLE" | "ISA_SPEED" | "OTHER";
+type JudgingSystem =
+  | "ISA_FREESTYLE"
+  | "ISA_SPEED"
+  | "OTHER"
+  | "BCS_SPEEDLINE_SYSTEM"
+  | "LAAX_SYSTEM"
+  | "TRANSALP_SPEEDLINE_SYSTEM"
+  | "RIGGING_MASTERS"
+  | "TJS_V4";

@@ -493,6 +493,7 @@ export interface EventOrganizer {
   userId: string;
   name: string;
   role?: 'organizer' | 'co-organizer';
+  pendingUser?: PendingUserData;
 }
 
 // ============================================================================

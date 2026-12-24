@@ -25,8 +25,7 @@
 
 import { dynamodb, USERS_TABLE } from '../dynamodb';
 import { putEventItem, scanAllEventItems } from '../event-contest-service';
-import { getReferenceUserById } from '../reference-db-service';
-import { isIocCountry, normalizeCountryToIoc } from '@utils/countries';
+import { isIocCountry, toStoredIoc } from '@utils/countries';
 import type { ContestRecord, ContestResult, PendingScoreEditRecord, UserProfileRecord } from '../relational-types';
 
 const DRY_RUN = process.argv.includes('--dry-run');
@@ -42,12 +41,6 @@ function storedCountry(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : undefined;
-}
-
-function toStoredIoc(value: unknown): string | undefined {
-  const raw = storedCountry(value);
-  if (!raw) return undefined;
-  return normalizeCountryToIoc(raw) ?? (isIocCountry(raw) ? raw.toUpperCase() : undefined);
 }
 
 async function loadProfiles(userIds: string[]): Promise<Map<string, UserProfileRecord>> {
@@ -84,10 +77,9 @@ async function resolveCountry(
     return refCache.get(isaUsersId);
   }
 
-  const refUser = await getReferenceUserById(isaUsersId);
-  const fromRef = toStoredIoc(refUser?.country);
-  refCache.set(isaUsersId, fromRef);
-  return fromRef;
+  // TODO: The next time we need to run this script.
+  // Check reference DB again via isa-users API
+  return undefined;
 }
 
 async function enrichResults(

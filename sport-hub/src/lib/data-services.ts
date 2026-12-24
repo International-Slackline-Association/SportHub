@@ -659,7 +659,7 @@ export async function getAthleteOrganizedEvents(userId: string): Promise<EventMe
     const organized = allItems.filter((item): item is EventMetadataRecord => {
       if (item.sortKey !== 'Metadata') return false;
       const event = item as EventMetadataRecord;
-      if (event.status !== 'published') return false;
+      if (!isPublishedEventStatus(event.status)) return false;
       const isCreator = event.createdBy === userId;
       const listedOrganizer = event.organizers?.some(o => o.userId === userId);
       return isCreator || Boolean(listedOrganizer);

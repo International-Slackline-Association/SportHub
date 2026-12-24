@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { ContestRecord, EventMetadataRecord } from '@lib/relational-types';
 import type { AthleteContest, WorldRecord, WorldFirst } from '@lib/data-services';
-import { Tabs } from '@slacklineinternational/onsight/react';
+import { EmptyState, Tabs } from '@slacklineinternational/onsight/react';
 import AthleteContestsTable from './AthleteContestsTable';
 import AthleteWorldRecordsTable from './AthleteWorldRecordsTable';
 import AthleteWorldFirstsTable from './AthleteWorldFirstsTable';
@@ -27,7 +27,7 @@ export default function AthleteDataTabs({
   judgedContests,
   organizedEvents,
 }: Props) {
-  const [activeTab, setActiveTab] = useState('contests');
+  const [selectedTab, setSelectedTab] = useState<string>();
 
   const tabs = [];
 
@@ -47,12 +47,19 @@ export default function AthleteDataTabs({
     tabs.push({ id: 'organizing', label: 'Organizing' });
   }
 
+  // Tabs without data are hidden, so open the first one that is shown
+  const activeTab = selectedTab ?? tabs[0]?.id;
+
+  if (!activeTab) {
+    return <EmptyState title="No results" plain>This athlete has no recorded results.</EmptyState>;
+  }
+
   return (
     <>
       <div className="mb-6">
         <Tabs
           aria-label="Athlete results"
-          onChange={setActiveTab}
+          onChange={setSelectedTab}
           tabs={tabs}
           value={activeTab}
           variant="pill"

@@ -1,5 +1,5 @@
 import { SelectField } from '@slacklineinternational/onsight/react';
-import { CURRENT_YEAR } from '@utils/season';
+import { currentYear } from '@utils/season';
 
 const FIRST_COMP_YEAR = 2017;
 
@@ -16,10 +16,11 @@ export default function SeasonSelectField({
   onChange,
   label = 'Season',
 }: Props) {
+  const year = currentYear();
   const options = [
     { value: 'LAST_3_YEARS', label: 'Last 3 Years' },
-    ...Array.from({ length: CURRENT_YEAR - FIRST_COMP_YEAR + 1 }, (_, i) => {
-      const y = String(CURRENT_YEAR - i);
+    ...Array.from({ length: year - FIRST_COMP_YEAR + 1 }, (_, i) => {
+      const y = String(year - i);
       return { value: y, label: y };
     }),
   ];

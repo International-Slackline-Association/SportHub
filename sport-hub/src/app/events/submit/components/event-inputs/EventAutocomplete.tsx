@@ -9,6 +9,7 @@ import FormikAutocomplete from '@ui/Form/FormikAutocomplete';
 import { EventMetadataRecord } from '@lib/relational-types';
 import { getEvent } from '../../actions';
 import { MAP_DISCIPLINE_ENUM_TO_NAME } from '@utils/consts';
+import { contestPrize } from '@utils/contests';
 
 const createNextTouchState = (numContests: number) => ({
   event: {
@@ -97,7 +98,7 @@ export default function EventAutocomplete() {
           ageCategory: c.ageCategory as AgeCategory,
           judgingSystem: "" as JudgingSystem,
           contestSize: c.contestSize as ContestType,
-          totalPrizeValue: c.prize,
+          totalPrizeValue: contestPrize(c),
           judges: [],
           results: [],
         })),
