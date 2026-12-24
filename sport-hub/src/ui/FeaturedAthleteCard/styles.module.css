@@ -1,5 +1,5 @@
 /* The layout follows the width of the card, not the viewport: cards are wider
-   in the phone scroller (288px) than in three columns on a tablet (about 200px). */
+   on phones (full width) than in three columns on a tablet (about 200px). */
 .container {
   container-type: inline-size;
   height: 100%;
@@ -36,7 +36,7 @@
   flex-shrink: 0;
 }
 
-/* Avatar beside the text once a discipline badge fits next to it. */
+/* Avatar beside the text once there is room for a name next to it. */
 @container (min-width: 17rem) {
   .card {
     flex-direction: row;

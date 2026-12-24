@@ -3,7 +3,6 @@ import Link from 'next/link';
 
 import { AthleteRanking } from "@lib/data-services";
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
-import { Discipline } from '@ui/Badge';
 import { Card } from '@ui/Card';
 import { FlagIcon } from '@ui/CountryFlag';
 import sectionStyles from '@ui/featuredSections.module.css';
@@ -22,7 +21,7 @@ export interface FeaturedAthleteCardProps {
  * card has a single tap target.
  */
 export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
-  const { country, disciplines, fullName, name, profileImage, surname, userId } = athlete;
+  const { country, fullName, name, profileImage, surname, userId } = athlete;
 
   const displayName = fullName || [name, surname].filter(Boolean).join(' ');
   // Profiles without a country are stored as "-"
@@ -32,9 +31,6 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
     <div className={styles.container}>
       <Card
         className={styles.card}
-        footer={disciplines.length > 0 && disciplines.map((discipline) => (
-          <Discipline key={discipline} linked={false} variant={discipline} />
-        ))}
         href={`/athlete/${userId}`}
         linkAs={Link}
         media={<AthleteAvatar name={displayName} src={profileImage} />}
@@ -98,7 +94,7 @@ export const FeaturedAthleteSection = ({
         </EmptyState>
       )}
       {isSuccess && athletes.length && (
-        <FeaturedCardGrid>
+        <FeaturedCardGrid stackOnMobile>
           {athletes?.map((athlete: AthleteRanking) => (
             <FeaturedAthleteCard key={athlete.userId} athlete={athlete} />
           ))}
