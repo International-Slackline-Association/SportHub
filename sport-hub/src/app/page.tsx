@@ -74,7 +74,7 @@ export default async function Home() {
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Featured Athletes</h2>
 
-        <FeaturedCardGrid>
+        <FeaturedCardGrid stackOnMobile>
           {featuredAthletesData.slice(0, 3).map(athlete => (
             <FeaturedAthleteCard key={athlete.userId} athlete={athlete} />
           ))}
