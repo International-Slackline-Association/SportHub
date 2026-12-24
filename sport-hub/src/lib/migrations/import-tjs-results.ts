@@ -486,12 +486,12 @@ function finalPositionForCompetition(
   if (userId && roundRanks?.has(userId)) {
     const guessed = roundRanks.get(userId)!;
     console.warn(
-      `⚠️  Missing final_position for ${athleteName}; guessed rank ${guessed}`,
+      `⚠️  Missing final_position for ${athleteName} @ ${options?.competitionLabel} (${competitionId}); guessed rank ${guessed}`,
     );
     return guessed;
   }
 
-  console.warn(`⚠️  Missing final_position for ${athleteName}; could not guess from rounds`);
+  console.warn(`⚠️  Missing final_position for ${athleteName} @ ${options?.competitionLabel}; could not guess from rounds`);
   return null;
 }
 
@@ -896,7 +896,7 @@ async function fetchImportCacheFromApi(): Promise<TjsImportCache> {
   console.log(`Fetching ${TJS_HOME_URL}…`);
   const home = await fetchJson<TjsHomeResponse>(TJS_HOME_URL);
   const items = home.ended ?? [];
-  console.log(`Home list: ${items.length} ended channel(s)`);
+  console.log(`/home returned ${items.length} ended channel(s)`);
 
   for (let i = 0; i < items.length; i++) {
     const home_data = items[i]!;
@@ -906,7 +906,7 @@ async function fetchImportCacheFromApi(): Promise<TjsImportCache> {
       const bootstrap_data = await fetchJson<TjsBootstrapResponse>(tjsBootstrapUrl(code));
       cache[code] = { home_data, bootstrap_data };
     } catch (err) {
-      console.warn(`⚠️  Bootstrap failed for ${code}: ${err instanceof Error ? err.message : err}`);
+      console.warn(`⚠️  /bootstrap failed with ${code}: ${err instanceof Error ? err.message : err}`);
     }
     if (TJS_FETCH_DELAY_MS > 0 && i < items.length - 1) await sleep(TJS_FETCH_DELAY_MS);
   }
@@ -923,6 +923,7 @@ async function loadImportCache(): Promise<TjsImportCache> {
     }
   }
   const channels = await fetchImportCacheFromApi();
+
   writeImportCache(channels);
   console.log(`Wrote ${Object.keys(channels).length} channel(s) to ${TJS_IMPORT_CACHE_FILE}`);
   return channels;

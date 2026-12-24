@@ -16,6 +16,7 @@ import { AthleteParticipationRecord } from '@lib/relational-types';
 import { Gender } from '@ui/Badge';
 import { normalizeGender } from '@utils/gender';
 import { textToTitleCase } from '@utils/strings';
+import { formatAthleteAgeDisplay } from '@utils/age';
 
 const linkClassName = 'text-link hover:text-link-hover hover:underline font-medium';
 
@@ -54,7 +55,7 @@ const columns = [
         <div className="stack gap-2">
           <div className="cluster gap-2 items-center">
             <NameCell athlete={info.row.original} />
-            <span className="text-xs text-muted">{age ?? '—'}</span>
+            <span className="text-xs text-muted">{formatAthleteAgeDisplay(age) ?? '—'}</span>
           </div>
           <div className="cluster gap-2 items-center">
             <CountryFlag country={country} defaultValue="" />
@@ -75,7 +76,7 @@ const columns = [
   }),
   columnHelper.accessor('age', {
     header: 'Age',
-    cell: info => info.getValue() ?? '—',
+    cell: info => formatAthleteAgeDisplay(info.getValue()) ?? '—',
     enableColumnFilter: true,
     enableSorting: false,
     filterFn: ageCategoryFilterFn,
