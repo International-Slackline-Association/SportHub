@@ -1,0 +1,52 @@
+/* The layout follows the width of the card, not the viewport: cards are wider
+   in the phone scroller (288px) than in three columns on a tablet (about 200px). */
+.container {
+  container-type: inline-size;
+  height: 100%;
+}
+
+.card {
+  height: 100%;
+}
+
+/* Onsight's media slot is a 16:9 picture. Athlete photos are small and come in
+   any shape, so the slot holds an avatar instead. */
+.card > :global(.isa-card__media) {
+  aspect-ratio: auto;
+  padding: var(--isa-space-4) var(--isa-space-4) 0;
+  background-color: transparent;
+}
+
+.card :global(.isa-avatar) > img {
+  object-fit: cover;
+}
+
+.card :global(.isa-card__title) {
+  overflow-wrap: anywhere;
+}
+
+.country {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--isa-space-2);
+}
+
+.flag {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* Avatar beside the text once a discipline badge fits next to it. */
+@container (min-width: 17rem) {
+  .card {
+    flex-direction: row;
+  }
+
+  .card > :global(.isa-card__media) {
+    padding: var(--isa-space-4) 0 var(--isa-space-4) var(--isa-space-4);
+  }
+
+  .card > :global(.isa-card__body) {
+    justify-content: center;
+  }
+}

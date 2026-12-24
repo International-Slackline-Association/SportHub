@@ -50,15 +50,17 @@ interface DisciplineProps {
   className?: string;
   /** When set (and maps to MEN or WOMEN), rankings opens with that gender filter. */
   gender?: Gender | ContestGender | string | null;
+  /** False shows a plain badge, for example inside a card that is already a link. */
+  linked?: boolean;
 }
 
-const Discipline = ({ variant, className, gender }: DisciplineProps) => {
+const Discipline = ({ variant, className, gender, linked = true }: DisciplineProps) => {
   const key = Number.isInteger(Number(variant))
     ? MAP_DISCIPLINE_ENUM_TO_NAME[Number(variant)] || variant
     : variant;
   const disciplineKey = key as Discipline;
   const name = DISCIPLINE_DATA[disciplineKey]?.name ?? key;
-  const href = rankingsHref(disciplineKey, gender);
+  const href = linked ? rankingsHref(disciplineKey, gender) : undefined;
 
   const badge = (
     <Badge color={disciplineColor[disciplineKey] ?? "neutral"} className={className}>

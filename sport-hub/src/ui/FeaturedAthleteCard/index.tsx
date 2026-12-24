@@ -3,64 +3,52 @@ import Link from 'next/link';
 
 import { AthleteRanking } from "@lib/data-services";
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
-import { cn } from '@utils/cn';
 import { Discipline } from '@ui/Badge';
-import { CountryFlag } from '@ui/CountryFlag';
-import { StackedMediaCard } from '@ui/StackedMediaCard';
+import { Card } from '@ui/Card';
+import { FlagIcon } from '@ui/CountryFlag';
 import sectionStyles from '@ui/featuredSections.module.css';
-import { Alert, Avatar, Button, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
+import { countryDisplayName, getCountry } from '@utils/countries';
+import { Alert, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
 import { useQuery } from "@tanstack/react-query";
+import { AthleteAvatar } from './AthleteAvatar';
+import styles from './styles.module.css';
 
 export interface FeaturedAthleteCardProps {
   athlete: AthleteRanking;
 }
 
+/**
+ * The name links to the profile and its link covers the whole card, so the
+ * card has a single tap target.
+ */
 export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
-  const {
-    country,
-    disciplines,
-    fullName,
-    name,
-    profileImage,
-    surname,
-    userId,
-    gender,
-  } = athlete;
+  const { country, disciplines, fullName, name, profileImage, surname, userId } = athlete;
 
   const displayName = fullName || [name, surname].filter(Boolean).join(' ');
-  const href = `/athlete/${userId}`;
-
+  // Profiles without a country are stored as "-"
+  const hasKnownCountry = Boolean(getCountry(country));
 
   return (
-    <StackedMediaCard
-      media={
-        <Avatar decorative name={displayName} size="large" src={profileImage} />
-      }
-      desktopDirection="horizontal"
-      mobileDirection="vertical"
-    >
-      <div className="flex flex-col gap-1 items-center justify-center">
-        <div className="flex flex-row items-center gap-2">
-          <h3>{fullName}</h3>
-          {country && (
-            <CountryFlag country={country} size={16} iconOnly />
-          )}
-        </div>
-        <div className={cn("contents", "flex-row", "gap-2", "sm:flex")}>
-          {disciplines.map((discipline) => (
-            <Discipline variant={discipline} gender={gender} key={discipline} />
-          ))}
-        </div>
-        <Button
-          as={Link}
-          variant="secondary"
-          href={href}
-          size="small"
-        >
-          View Profile
-        </Button>
-      </div>
-    </StackedMediaCard>
+    <div className={styles.container}>
+      <Card
+        className={styles.card}
+        footer={disciplines.length > 0 && disciplines.map((discipline) => (
+          <Discipline key={discipline} linked={false} variant={discipline} />
+        ))}
+        href={`/athlete/${userId}`}
+        linkAs={Link}
+        media={<AthleteAvatar name={displayName} src={profileImage} />}
+        meta={hasKnownCountry && (
+          <span className={styles.country}>
+            <span aria-hidden="true" className={styles.flag}>
+              <FlagIcon country={country} height={16} width={16} />
+            </span>
+            {countryDisplayName(country)}
+          </span>
+        )}
+        title={displayName}
+      />
+    </div>
   );
 };
 
