@@ -10,7 +10,7 @@ import { formatDateRange } from '@utils/dates';
 import Link from 'next/link';
 import { NameLink } from 'src/app/events/[eventId]/components/ContestAbout';
 import { extractDomain } from '@utils/strings';
-import { extractYouTubeId } from '@utils/urls';
+import { extractYouTubeId, youtubeUrlFromLink } from '@utils/urls';
 
 const linkClassName = 'text-link hover:text-link-hover hover:underline font-medium';
 const missingImageSrc = '/static/images/missing-event-image.svg';
@@ -56,6 +56,8 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 
 	const countryName = countryDisplayName(country);
    	const youtubeId = extractYouTubeId(thumbnailUrl || '');
+	const youtubeWatchUrl =
+		youtubeUrlFromLink(thumbnailUrl || '') ?? (youtubeId ? `https://youtu.be/${youtubeId}` : undefined);
 	const dateRange = formatDateRange(new Date(startDate), new Date(endDate));
 
     const mainOrganizer = organizers?.find((o: EventOrganizer) => o.role === 'organizer');
@@ -101,14 +103,16 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
 						} 
 					/>
 				</div>
-				{!!youtubeId &&
-					<Image
-						alt="YouTube video thumbnail"
-						width={444}
-						height={250}
-						src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
-					/>
-				}
+				{!!youtubeId && youtubeWatchUrl && (
+					<Link href={youtubeWatchUrl} target="_blank" rel="noopener noreferrer">
+						<Image
+							alt="YouTube video thumbnail"
+							width={444}
+							height={250}
+							src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
+						/>
+					</Link>
+				)}
 			</div>
     </StackedMediaCard>
 	);

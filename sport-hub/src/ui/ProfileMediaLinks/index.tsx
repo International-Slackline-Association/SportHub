@@ -2,6 +2,8 @@ import { cn } from '@utils/cn';
 import ClipBoardButton from './ClipboardButton';
 import { ProfileAvatar } from './ProfileAvatar';
 import { SocialIcon } from 'react-social-icons';
+import { socialNetworkFromUrl } from '@utils/socialLinks';
+import { normalizeUrl } from '@utils/urls';
 
 type ProfileMediaLinksProps = {
   /** Image shown when profileImage fails to load. */
@@ -28,14 +30,15 @@ export const ProfileMediaLinks = ({
       <ProfileAvatar fallbackImage={fallbackImage} isSquare={isSquare} name={name} src={profileImage} />
       <div className="flex flex-row">
         {links?.map((link, index) => {
-          const formattedLink = link.startsWith('http') ? link : `https://${link}`;
+          const formattedLink = normalizeUrl(link);
           return (
             <SocialIcon
               bgColor="transparent"
               fgColor="var(--isa-color-text-default)"
               key={index}
+              network={socialNetworkFromUrl(formattedLink)}
               target="_blank"
-              url={formattedLink} 
+              url={formattedLink}
             />
           );
         })}
