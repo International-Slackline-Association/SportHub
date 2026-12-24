@@ -14,7 +14,7 @@ interface Props {
 
 export const Country = ({ countryCode, height = 22, label, width = 22, iconOnly = false }: Props) => {
   if (!countryCode || countryCode === 'N/A') {
-    return <span>N/A</span>;
+    return null;
   }
 
   const name = label || countryDisplayName(countryCode);

@@ -7,7 +7,6 @@ import { getEvent } from '../submit/actions';
 import { isPublishedEventStatus } from '@lib/event-contest-service';
 import ContestDetails from './components/ContestDetails';
 import { auth } from '@lib/auth';
-import { getFullUserProfile } from '../../dashboard/actions';
 import { ContestJudge, ContestRecord } from '@lib/relational-types';
 import { roleHasPermission } from 'src/types/rbac';
 
@@ -32,11 +31,6 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       notFound();
     }
 
-    const organizerId = event.createdBy ? String(event.createdBy) : null;
-    const organizerProfile = organizerId ? await getFullUserProfile(organizerId) : null;
-    const organizerName = organizerProfile
-      ? [organizerProfile.name, organizerProfile.surname].filter(Boolean).join(' ') || null
-      : null;
     // Drop missing/malformed contest entries (incomplete data must not crash the page)
     const eventContests = (event.contests ?? []).filter(
       (c): c is NonNullable<typeof c> => Boolean(c) && typeof c === 'object'
@@ -57,6 +51,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       verified: event.status === 'published',
       website: event.contests?.[0]?.infoUrl as string,
       links: event.links,
+      organizers: event.organizers,
     };
 
     // Process contests into clean tab data on the server.
@@ -67,7 +62,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
           return {
             userId: pendingUser ? "" : j.userId || "",
             name: pendingUser
-              ? `${pendingUser.name} ${pendingUser.surname} (new)`
+              ? `${pendingUser.name} ${pendingUser.surname}`
               : j.name || j.userId || '—',
             role: j.role,
             isPending: Boolean(pendingUser),
@@ -83,7 +78,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
             rank: Number(r.rank ?? 0),
             id: pending ? undefined : (r.id as string | undefined),
             name: pending
-              ? `${pending.name} ${pending.surname} (new)`
+              ? `${pending.name} ${pending.surname}`
               : (r.name as string) || (r.id as string) || '—',
             isaPoints: Number(r.isaPoints ?? 0),
             isPending: Boolean(pending),
@@ -109,17 +104,6 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       <PageLayout>
         <div className="space-y-6">
           <EventDetailsCard event={eventLike} />
-          {organizerId && (
-            <p className="text-sm text-muted">
-              Organized by{' '}
-              <Link
-                href={`/athlete/${encodeURIComponent(organizerId)}`}
-                className="text-link hover:underline font-medium"
-              >
-                {organizerName ?? String(event.createdByName ?? organizerId)}
-              </Link>
-            </p>
-          )}
           <ContestDetails
             eventId={decodedEventId}
             eventName={event.eventName}

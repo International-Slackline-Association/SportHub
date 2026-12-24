@@ -28,8 +28,9 @@ export interface AssembledEvent extends EventMetadataRecord { contests: ContestR
 
 // Generate unique event ID.
 // Legacy events follow format Event:YYYY-MM-DD[:city]
-function generateEventId(): string {
-  return `event-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+export function generateEventId(date?: string | null): string {
+  const dateValue = date ? new Date(date).valueOf() : new Date();
+  return `event-${dateValue}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
 /**

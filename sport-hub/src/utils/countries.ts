@@ -258,6 +258,13 @@ export function isIocCountry(value: string): boolean {
   return COUNTRIES.some((c) => c.ioc === ioc);
 }
 
+/** ISO-2, IOC, or country name → IOC for stored fields; unknown labels return undefined. */
+export function toStoredIoc(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  return normalizeCountryToIoc(trimmed) ?? (isIocCountry(trimmed) ? trimmed.toUpperCase() : undefined);
+}
+
 /**
  * ISO 3166-1 alpha-2 (lowercase) → IOC 3-letter code mapping.
  * IOC codes differ from ISO-3 for some countries (e.g. de→GER, ch→SUI).

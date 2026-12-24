@@ -24,3 +24,26 @@ export const isValidUrl = (value: string) => {
     return false;
   }
 };
+
+/** YouTube video id from common watch / youtu.be / embed URLs. */
+export function extractYouTubeId(url: string): string | null {
+  if (!url) return null;
+
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
+    /youtube\.com\/embed\/([^&\n?#]+)/,
+    /youtube\.com\/v\/([^&\n?#]+)/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match?.[1]) return match[1];
+  }
+  return null;
+}
+
+/** Canonical youtu.be URL when the link contains a YouTube id. */
+export function youtubeUrlFromLink(link: string): string | undefined {
+  const id = extractYouTubeId(link);
+  return id ? `https://youtu.be/${id}` : undefined;
+}

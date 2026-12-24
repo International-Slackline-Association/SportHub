@@ -32,7 +32,16 @@ export function normalizeForSearch(value: string): string {
     .toLowerCase();
 }
 
+/** Accent-insensitive key for matching person first + last name. */
+export function normalizePersonNameKey(name: string, surname: string): string {
+  return normalizeForSearch(`${name} ${surname}`).replace(/\s+/g, ' ').trim();
+}
+
 export function searchIncludes(haystack: string, needle: string): boolean {
   if (!needle.trim()) return true;
   return normalizeForSearch(haystack).includes(normalizeForSearch(needle));
+}
+
+export function extractDomain(url: string) {
+  return url.replace(/^(?:https?:\/\/)?(?:[^\/]+\.)?([^.\/]+\.[^.\/]+).*$/, "$1");
 }

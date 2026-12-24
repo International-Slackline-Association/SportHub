@@ -71,3 +71,8 @@ pnpm-workspace.yaml
 migration-dry-run-*.log
 migration-collision-report-*.json
 records-import-report.md
+
+
+# TJS data cache file for syncing with SportHub
+tjs-import-cache.json
+tjs-to-sporthub.json
