@@ -1,0 +1,202 @@
+/* The layout follows the width of the header, not the viewport: the duplicate
+   accounts page shows two of them side by side. */
+.header {
+  container-type: inline-size;
+  width: 100%;
+  font-size: var(--isa-font-size-md);
+  line-height: var(--isa-font-line-height-normal);
+}
+
+/* Row 1 is the band with the name on it, row 2 the social links, row 3 the
+   details. The picture starts in row 2 and is pulled up over the band, so it
+   keeps overlapping it when a long name makes the band taller. */
+.panel {
+  --picture-size: 5.5rem;
+  display: grid;
+  grid-template-columns: var(--picture-size) minmax(0, 1fr);
+  column-gap: var(--isa-space-4);
+  padding: 0 var(--isa-space-4) var(--isa-space-4);
+  overflow: hidden;
+  background-color: var(--isa-color-surface-default);
+  border: var(--isa-border-width-thin) solid var(--isa-color-border-default);
+  border-radius: var(--isa-radius-lg);
+}
+
+.band {
+  grid-area: 1 / 1 / 2 / -1;
+  min-height: 4rem;
+  margin: 0 calc(var(--isa-space-4) * -1);
+  background-color: var(--isa-color-surface-brand);
+}
+
+.picture {
+  position: relative;
+  z-index: 1;
+  grid-area: 2 / 1;
+  align-self: start;
+  width: var(--picture-size);
+  height: var(--picture-size);
+  margin-top: calc(var(--isa-space-10) * -1);
+  background-color: var(--isa-color-surface-default);
+  border-radius: var(--isa-radius-full);
+  box-shadow: 0 0 0 var(--isa-space-1) var(--isa-color-surface-default);
+}
+
+.picture.square {
+  border-radius: var(--isa-radius-lg);
+}
+
+.picture :global(.isa-avatar) {
+  --isa-avatar-size: var(--picture-size);
+}
+
+/* People fill the circle. Event pictures are often logos or posters, so they
+   stay whole. */
+.picture:not(.square) :global(.isa-avatar) > img {
+  object-fit: cover;
+}
+
+.identity {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 2;
+  gap: var(--isa-space-2);
+  justify-content: flex-end;
+  min-width: 0;
+  padding: var(--isa-space-4) 0 var(--isa-space-3);
+  color: var(--isa-color-text-inverse);
+}
+
+.name {
+  font-family: var(--isa-font-family-heading);
+  font-size: var(--isa-font-size-4xl);
+  font-weight: var(--isa-font-weight-bold);
+  line-height: var(--isa-font-line-height-tight);
+  overflow-wrap: break-word;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--isa-space-1);
+}
+
+/* An outline badge has no background, so its text would sit on the green. */
+.badges :global(.isa-badge--outline) {
+  background-color: var(--isa-color-surface-default);
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: 2 / 2;
+  align-items: center;
+  min-height: 3rem;
+  /* Lines the first icon up with the name, not its touch target. */
+  margin-left: calc(var(--isa-space-2) * -1);
+}
+
+.icon {
+  border-radius: var(--isa-radius-md);
+}
+
+.icon:hover {
+  background-color: var(--isa-color-action-ghost-bg-hover);
+}
+
+.icon:focus-visible {
+  outline: 2px solid var(--isa-color-border-focus);
+  outline-offset: -2px;
+}
+
+.details {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--isa-space-3) var(--isa-space-4);
+  padding-top: var(--isa-space-3);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.details dt {
+  color: var(--isa-color-text-muted);
+  font-size: var(--isa-font-size-sm);
+}
+
+.details dd {
+  font-weight: var(--isa-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--isa-space-2);
+}
+
+.flag {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* The narrowest phones (320px) */
+@container (max-width: 19.5rem) {
+  .name {
+    font-size: var(--isa-font-size-2xl);
+  }
+}
+
+@container (min-width: 44rem) {
+  .panel {
+    --picture-size: 9rem;
+    grid-template-columns: var(--picture-size) minmax(0, 1fr) auto;
+    column-gap: var(--isa-space-6);
+    padding: 0 var(--isa-space-8) var(--isa-space-5);
+  }
+
+  .band {
+    min-height: 7.5rem;
+    margin: 0 calc(var(--isa-space-8) * -1);
+  }
+
+  .picture {
+    margin-top: calc(var(--isa-space-24) * -1);
+  }
+
+  .identity {
+    padding: var(--isa-space-5) 0 var(--isa-space-3);
+  }
+
+  .name {
+    font-size: var(--isa-font-size-5xl);
+  }
+
+  /* The icons move up onto the band, at its right end. */
+  .social {
+    z-index: 1;
+    grid-area: 1 / 3;
+    align-self: end;
+    padding-bottom: var(--isa-space-2);
+    color: var(--isa-color-text-inverse);
+  }
+
+  .icon:hover {
+    background-color: var(--isa-color-surface-brand-strong);
+  }
+
+  .icon:focus-visible {
+    outline-color: var(--isa-color-border-focus-inverse);
+  }
+
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: 2 / 2 / 3 / 4;
+    gap: var(--isa-space-3) var(--isa-space-10);
+    padding-top: var(--isa-space-4);
+  }
+}
