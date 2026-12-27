@@ -41,7 +41,7 @@ export const ContestAbout = ({ contest }: { contest: ContestRecord }) => {
         <LabelValuePair label="Discipline" value={<Discipline variant={disciplineKey} gender={gender} />} />
         <LabelValuePair label="Gender" value={<Gender value={(gender || "") as ContestGender} />} />
         <LabelValuePair label="Age Category" value={<AgeCategory variant={(ageCategory || "") as AgeCategory} />} />
-        <LabelValuePair label="Contest Size" value={<ContestSize value={contestSize as ContestType} />} />
+        <LabelValuePair label="Contest Size" value={<ContestSize logoVariant="color" value={contestSize as ContestType} />} />
         <LabelValuePair label="Total Prize Value" value={prize ? `${prize} Euro` : "N/A"} />
         <LabelValuePair label="Judging System" value={
           judgingSystemOptions.find(option => option.value === judgingSystem)?.label || "Not Available"}
