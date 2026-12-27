@@ -27,6 +27,8 @@
   min-height: 4rem;
   margin: 0 calc(var(--isa-space-4) * -1);
   background-color: var(--isa-color-surface-brand);
+  /* Without it, the white name prints on white. */
+  print-color-adjust: exact;
 }
 
 .picture {
@@ -139,6 +141,7 @@
 
 .details :global(.text-link) {
   position: relative;
+  display: inline-block;
   text-decoration: underline;
 }
 

@@ -28,7 +28,7 @@ export default function ContestDetails({
 
   if (!contest) {
     return (
-      <EmptyState title="No contests for this event">
+      <EmptyState title="No contests for this event" titleAs="h2">
         Contests added to this event will show up here.
       </EmptyState>
     );
@@ -80,7 +80,7 @@ export default function ContestDetails({
       {contest?.results?.length > 0 ? (
         <ResultsTable data={contest.results} />
       ) : (
-        <EmptyState title="No results yet" titleAs="h4" plain>
+        <EmptyState title="No results yet" titleAs="h3" plain>
           Results show up here once they are recorded.
         </EmptyState>
       )}

@@ -62,8 +62,9 @@ export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
     website,
   } = event;
 
-  const mainOrganizer = organizers?.find((o) => o.role === 'organizer');
-  const coOrganizers = organizers?.filter((o) => o.role === 'co-organizer') ?? [];
+  const namedOrganizers = organizers?.filter((o) => o.name || o.pendingUser) ?? [];
+  const mainOrganizer = namedOrganizers.find((o) => o.role === 'organizer');
+  const coOrganizers = namedOrganizers.filter((o) => o.role === 'co-organizer');
   const websiteUrl = website && isValidUrl(website) ? normalizeUrl(website) : undefined;
   // The form stores the event's YouTube video as its thumbnail
   const videoUrl = youtubeUrlFromLink(thumbnailUrl || '');
