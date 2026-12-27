@@ -1,0 +1,17 @@
+.card {
+  height: 100%;
+}
+
+.icon {
+  color: var(--isa-color-text-muted);
+}
+
+/* Two equal links that stay side by side in a narrow column. */
+.card :global(.isa-card__footer) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card :global(.isa-card__footer) > a {
+  padding-inline: var(--isa-space-2);
+}

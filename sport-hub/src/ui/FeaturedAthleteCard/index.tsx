@@ -6,10 +6,10 @@ import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { Card } from '@ui/Card';
 import { FlagIcon } from '@ui/CountryFlag';
 import sectionStyles from '@ui/featuredSections.module.css';
+import { cn } from '@utils/cn';
 import { countryDisplayName, getCountry } from '@utils/countries';
-import { Alert, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
+import { Alert, Avatar, EmptyState, Spinner } from '@slacklineinternational/onsight/react';
 import { useQuery } from "@tanstack/react-query";
-import { AthleteAvatar } from './AthleteAvatar';
 import styles from './styles.module.css';
 
 export interface FeaturedAthleteCardProps {
@@ -28,12 +28,13 @@ export const FeaturedAthleteCard = ({ athlete }: FeaturedAthleteCardProps) => {
   const hasKnownCountry = Boolean(getCountry(country));
 
   return (
-    <div className={styles.container}>
+    <div className={cn('isa-card-container', styles.container)}>
       <Card
-        className={styles.card}
         href={`/athlete/${userId}`}
         linkAs={Link}
-        media={<AthleteAvatar name={displayName} src={profileImage} />}
+        layout="horizontal"
+        media={<Avatar className={styles.avatar} decorative name={displayName} size="large" src={profileImage} />}
+        mediaFit="natural"
         meta={hasKnownCountry && (
           <span className={styles.country}>
             <span aria-hidden="true" className={styles.flag}>
