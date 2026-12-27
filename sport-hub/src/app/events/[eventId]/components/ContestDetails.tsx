@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
 
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import ResultsTable from './ResultsTable';
-import { ContestTabGroup } from './ContestTabGroup';
+import { ContestCards } from './ContestCards';
 import { ContestAbout } from './ContestAbout';
 import { Button, EmptyState } from '@slacklineinternational/onsight/react';
 import { ContestRecord } from '@lib/relational-types';
@@ -12,7 +12,6 @@ export type ContestDetailsProps = {
   contests: ContestRecord[];
   eventId: string;
   eventName: string;
-  initialTab?: number;
   isAdmin?: boolean;
 };
 
@@ -20,11 +19,12 @@ export default function ContestDetails({
   contests,
   eventId,
   eventName,
-  isAdmin = false,
-  initialTab = 0
+  isAdmin = false
 }: ContestDetailsProps) {
-  const [activeTab, setActiveTab] = useState(initialTab);
-  const contest = contests[activeTab] ?? contests[0];
+  // A ?contest= link may point to a contest that no longer exists
+  // (e.g. after the event was edited); fall back to the first contest.
+  const requestedId = useSearchParams().get('contest');
+  const contest = contests.find(({ contestId }) => contestId === requestedId) ?? contests[0];
 
   if (!contest) {
     return (
@@ -42,11 +42,7 @@ export default function ContestDetails({
     <section>
       <div className="bg-subtle p-4 rounded-lg mb-4">
         <h3 className="mb-2">Contests</h3>
-        <ContestTabGroup
-          contests={contests}
-          onChange={(tabId: string) => setActiveTab(Number(tabId))}
-          value={String(activeTab)}
-        />
+        <ContestCards contests={contests} selectedContest={contest} />
       </div>
 
       <div className="bg-subtle p-4 rounded-lg mb-4">
