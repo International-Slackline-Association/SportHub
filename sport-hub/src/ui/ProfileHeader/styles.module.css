@@ -52,9 +52,8 @@
   --isa-avatar-size: var(--picture-size);
 }
 
-/* People fill the circle. Event pictures are often logos or posters, so they
-   stay whole. */
-.picture:not(.square) :global(.isa-avatar) > img {
+/* The picture always fills its shape, whatever its proportions. */
+.picture :global(.isa-avatar) > img {
   object-fit: cover;
 }
 
