@@ -32,7 +32,8 @@ export const CompetitionCard = ({ contest }: CompetitionCardProps) => {
 
   const hasFlag = country && getCountry(country);
   const place = [city, countryDisplayName(country)].filter(Boolean).join(', ');
-  const status = startDate ? statusBadges[getCompetitionStatus(startDate, endDate)] : undefined;
+  const hasDates = !Number.isNaN(Date.parse(startDate)) && !Number.isNaN(Date.parse(endDate || startDate));
+  const status = hasDates ? statusBadges[getCompetitionStatus(startDate, endDate)] : undefined;
 
   return (
     <Card
@@ -53,15 +54,15 @@ export const CompetitionCard = ({ contest }: CompetitionCardProps) => {
               <span aria-hidden="true" className={styles.icon}>
                 {hasFlag ? <FlagIcon country={country} height={16} width={16} /> : <LocationIcon size={16} />}
               </span>
-              {place}
+              <span className={styles.text}>{place}</span>
             </span>
           )}
-          {startDate && (
+          {hasDates && (
             <span className={styles.detail}>
               <span aria-hidden="true" className={styles.icon}>
                 <CalendarIcon size={16} />
               </span>
-              {formatDateRange(new Date(startDate), new Date(endDate || startDate))}
+              <span className={styles.text}>{formatDateRange(new Date(startDate), new Date(endDate || startDate))}</span>
             </span>
           )}
         </span>

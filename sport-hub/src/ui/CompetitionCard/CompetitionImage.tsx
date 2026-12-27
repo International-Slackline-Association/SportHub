@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import styles from './styles.module.css';
 
 const missingImageSrc = '/static/images/missing-event-image.svg';
 
@@ -16,7 +17,7 @@ export const CompetitionImage = ({ sources }: CompetitionImageProps) => {
   const src = sources.find(source => !failedSources.includes(source));
 
   if (!src) {
-    return <Image alt="" fill src={missingImageSrc} unoptimized />;
+    return <Image alt="" className={styles.placeholder} fill src={missingImageSrc} unoptimized />;
   }
 
   return (

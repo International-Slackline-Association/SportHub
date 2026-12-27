@@ -2,6 +2,8 @@ import { extractYouTubeId } from './urls';
 
 export type CompetitionStatus = 'UPCOMING' | 'LIVE' | 'RECENT';
 
+const isPictureUrl = (url: string) => /^(\/|data:image\/)/.test(url) || (/^https?:/i.test(url) && URL.canParse(url));
+
 const isoDay = (date: string) => date.slice(0, 10);
 
 /** Compares calendar days (UTC), so a competition stays live through its last day. */
@@ -18,7 +20,7 @@ export function getCompetitionStatus(startDate: string, endDate?: string, now = 
 export function getCompetitionImages({ profileUrl, thumbnailUrl }: { profileUrl?: string; thumbnailUrl?: string }): string[] {
   const sources = [thumbnailUrl, profileUrl]
     .map(url => url?.trim())
-    .filter((url): url is string => Boolean(url))
+    .filter((url): url is string => Boolean(url && isPictureUrl(url)))
     .map(url => {
       const youTubeId = extractYouTubeId(url);
       return youTubeId ? `https://img.youtube.com/vi/${youTubeId}/hqdefault.jpg` : url;

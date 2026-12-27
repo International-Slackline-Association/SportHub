@@ -1,5 +1,6 @@
 import { Children, PropsWithChildren, ReactNode } from 'react';
 import { cn } from '@utils/cn';
+import { FeaturedCardItem } from './FeaturedCardItem';
 import styles from './featuredSections.module.css';
 
 type FeaturedCardGridProps = PropsWithChildren<{
@@ -45,9 +46,9 @@ export function FeaturedCardGrid({
 
 function Item({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn(className, 'shrink-0 snap-start sm:min-w-0 sm:w-auto sm:shrink')}>
+    <FeaturedCardItem className={cn(className, 'shrink-0 snap-start sm:min-w-0 sm:w-auto sm:shrink')}>
       {children}
-    </div>
+    </FeaturedCardItem>
   );
 }
 

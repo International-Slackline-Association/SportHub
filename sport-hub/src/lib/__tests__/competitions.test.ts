@@ -36,6 +36,11 @@ test('empty and repeated pictures are skipped', () => {
   assert.deepEqual(getCompetitionImages({ profileUrl: 'https://e.org/a.jpg', thumbnailUrl: 'https://e.org/a.jpg' }), ['https://e.org/a.jpg']);
 });
 
+test('text that is not a picture link is skipped', () => {
+  assert.deepEqual(getCompetitionImages({ profileUrl: 'https://', thumbnailUrl: 'not a url' }), []);
+  assert.deepEqual(getCompetitionImages({ profileUrl: '/local.png', thumbnailUrl: 'foo/bar.jpg' }), ['/local.png']);
+});
+
 test('a YouTube link becomes the still of the video', () => {
   assert.deepEqual(
     getCompetitionImages({ thumbnailUrl: 'https://www.youtube.com/watch?v=abc123' }),

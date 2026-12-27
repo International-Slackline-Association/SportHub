@@ -2,13 +2,18 @@
   height: 100%;
 }
 
-/* Workarounds until the Onsight Card supports these (ISA-137): keep a Next.js
-   `fill` image inside the media slot, and show the whole picture uncropped. */
+/* Workaround until the Onsight Card has this (ISA-137): keeps a Next.js `fill`
+   image inside the media slot. */
 .card > :global(.isa-card__media) {
   position: relative;
 }
 
 .card > :global(.isa-card__media) > img {
+  object-fit: cover;
+}
+
+/* The placeholder is an icon, so it stays whole. */
+.card > :global(.isa-card__media) > .placeholder {
   object-fit: contain;
 }
 
@@ -26,6 +31,11 @@
   display: flex;
   align-items: center;
   gap: var(--isa-space-2);
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .icon {
