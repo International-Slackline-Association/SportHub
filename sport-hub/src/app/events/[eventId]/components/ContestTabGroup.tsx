@@ -5,13 +5,16 @@ import { Tabs, type TabsProps } from '@slacklineinternational/onsight/react';
 import { DISCIPLINE_DATA, MAP_DISCIPLINE_ENUM_TO_NAME } from '@utils/consts';
 import { ContestRecord } from '@lib/relational-types';
 import { AgeCategory, Gender } from '@ui/Badge';
+import { cn } from '@utils/cn';
+import styles from './ContestTabGroup.module.css';
 
-export const ContestTabGroup = ({ contests, ...tabsProps }: Omit<TabsProps, "tabs"> & { contests: ContestRecord[]; }) => {
+export const ContestTabGroup = ({ className, contests, ...tabsProps }: Omit<TabsProps, "tabs"> & { contests: ContestRecord[]; }) => {
   return (
     <Tabs
       aria-label="Contests"
       variant="pill"
       {...tabsProps}
+      className={cn(styles.cards, className)}
       tabs={contests.map(({ ageCategory, contestSize, discipline, gender }: ContestRecord, idx) => {
         
         let disciplineKey: Discipline ;
@@ -26,17 +29,17 @@ export const ContestTabGroup = ({ contests, ...tabsProps }: Omit<TabsProps, "tab
         return {
           id: String(idx),
           label: (
-            <div className="flex flex-col gap-1 p-2">
-              <ContestSize value={contestSize as ContestType} />
-              <div className="flex flex-row items-center gap-2">
-                {Icon && <Icon height={24} width={24} />}
+            <span className={styles.card}>
+              <span className={styles.discipline}>
+                {Icon && <Icon height={32} width={32} />}
                 {disciplineName}
-              </div>
-              <div className="flex flex-row items-center gap-2">
+              </span>
+              <span className={styles.details}>
                 <Gender value={(gender || "") as ContestGender} />
                 <AgeCategory variant={(ageCategory || "") as AgeCategory} />
-              </div>
-            </div>
+                <ContestSize showIcon={false} showLogo={false} value={contestSize as ContestType} />
+              </span>
+            </span>
           ),
         };
       })}

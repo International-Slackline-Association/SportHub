@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { TrophyIcon } from "@ui/Icons";
-import { snakeCaseToTitleCase } from "@utils/strings";
 import { contestSizeOptions } from "@ui/Form/commonOptions";
 import { MAP_CONTEST_TYPE_ENUM_TO_NAME } from "@utils/consts";
 import { cn } from "@utils/cn";
@@ -84,7 +83,7 @@ const ContestSize = ({
           ))}
         </span>
       )}
-      <span className="whitespace-nowrap">{snakeCaseToTitleCase(contestSizeOption.label)}</span>
+      <span className="whitespace-nowrap">{contestSizeOption.label}</span>
     </span>
   );
 };
