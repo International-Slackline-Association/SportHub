@@ -4,17 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '@slacklineinternational/onsight/react';
 
 type ProfileAvatarProps = {
+  /** Shown when src fails to load. Without it, the initials show. */
   fallbackImage?: string;
   isSquare?: boolean;
   name: string;
   src?: string;
 }
 
+/** Picture that never shows as broken: it falls back to fallbackImage or the initials. */
 export const ProfileAvatar = ({ fallbackImage, isSquare, name, src }: ProfileAvatarProps) => {
   const [failedSrc, setFailedSrc] = useState<string>();
   const ref = useRef<HTMLSpanElement>(null);
   // Based on src, not the displayed image, so showing the fallback keeps the wrapper.
-  const canFallBack = !!(fallbackImage && src && src !== fallbackImage);
+  const canFallBack = !!src && src !== fallbackImage;
 
   // An image can fail before hydration, when there is no listener yet.
   useEffect(() => {
