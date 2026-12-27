@@ -19,6 +19,7 @@ import { dynamodb, USERS_TABLE } from './dynamodb';
 import { getEvent, getContest, scanAllEventItems, isPublishedEventStatus } from './event-contest-service';
 import { MAP_CONTEST_TYPE_ENUM_TO_NAME, MAP_CONTEST_GENDER_ENUM_TO_NAME } from '@utils/consts';
 import { searchIncludes } from '@utils/strings';
+import { calculateAgeFromBirthdate, isAthleteUnder16 } from '@utils/age';
 
 function parseContestGender(raw: unknown): ContestGender | undefined {
   const normalized = String(raw ?? '').trim();
@@ -174,14 +175,7 @@ function mapProfileToRanking(profile: UserProfileRecord, participationMetadata?:
   const country = (profile.country as string) || '-';
   const fullName = `${name} ${surname}`.trim();
   const birthdate = profile.birthdate as string | undefined;
-  const age = (() => {
-    if (!birthdate) return undefined;
-    const birth = new Date(birthdate);
-    const now = new Date();
-    let a = now.getFullYear() - birth.getFullYear();
-    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) a--;
-    return a;
-  })();
+  const age = birthdate ? calculateAgeFromBirthdate(birthdate) : undefined;
 
   return {
     userId: (profile.userId as string) || '',
@@ -318,7 +312,8 @@ export async function getFeaturedAthletes(options?: {
   return rankings
     .filter((athlete) => {
       const isProfileComplete = athlete.name && athlete.surname && athlete.country && athlete.profileImage;
-      return isProfileComplete;
+      const isEligibleForFeatured = !isAthleteUnder16(athlete.age);
+      return isProfileComplete && isEligibleForFeatured;
     })
     .slice(0, limit);
 }

@@ -173,7 +173,7 @@ const columns = [
     meta: { filterVariant: 'contest-gender', filterIncludeAll: true },
   }),
   columnHelper.accessor("prize", {
-    header: "Prize (€)",
+    header: "Prizes (€)",
   }),
   columnHelper.accessor("contestSize", {
     id: "size",

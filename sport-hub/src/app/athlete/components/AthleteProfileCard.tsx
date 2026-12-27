@@ -4,6 +4,7 @@ import { Country, Discipline, Role } from '@ui/Badge';
 import { LabelValuePair } from '@ui/LabelValuePair';
 import { ProfileMediaLinks } from "@ui/ProfileMediaLinks";
 import { UserProfileRecord } from '@lib/relational-types';
+import { calculateAgeFromBirthdate, formatAthleteAgeDisplay } from '@utils/age';
 
 type AthleteProfileCardProps = UserProfileRecord & {
   disciplines?: Discipline[];
@@ -25,17 +26,8 @@ export const AthleteProfileCard = ({ disciplines, ...athleteProfile }: AthletePr
     gender,
   } = athleteProfile;
 
-  // Calculate age from birthdate
-  let age: number | undefined;
-  if (birthdate) {
-    const birth = new Date(birthdate);
-    const now = new Date();
-    age = now.getFullYear() - birth.getFullYear();
-    const monthDiff = now.getMonth() - birth.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < birth.getDate())) {
-      age--;
-    }
-  }
+  const age = birthdate ? calculateAgeFromBirthdate(birthdate) : undefined;
+  const ageDisplay = formatAthleteAgeDisplay(age);
 
   const roles = userSubTypes?.map((t: string) => t.toUpperCase()) || ['ATHLETE'];
 
@@ -62,14 +54,14 @@ export const AthleteProfileCard = ({ disciplines, ...athleteProfile }: AthletePr
           </div>
           <h2>{displayName}</h2>
         </div>
-        <LabelValuePair label="Age" value={age} />
+        <LabelValuePair label="Age" value={ageDisplay} />
         <LabelValuePair
           label="Country"
           value={(<Country countryCode={country?.toLowerCase() || ""} />)}
         />
         <LabelValuePair label="City" value={city} />
         {/* TODO add sponsors to DB */}
-        <LabelValuePair label="Sponsors" value={""} />
+        {/* <LabelValuePair label="Sponsors" value={""} /> */}
         <div className="col-span-full">
           <LabelValuePair
             label="Discipline(s)"
