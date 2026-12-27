@@ -37,6 +37,7 @@ const DisciplineCard = ({ discipline, onMouseEnter }: DisciplineCardProps) => {
         </Button>
       ))}
       media={<span aria-hidden="true" className={styles.icon}><Icon /></span>}
+      mediaFit="natural"
       meta={description}
       onMouseEnter={onMouseEnter}
       title={name}
