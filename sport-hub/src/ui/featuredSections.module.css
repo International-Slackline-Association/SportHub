@@ -54,6 +54,13 @@
   }
 
   .gridFive {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Five columns are too narrow for a card on tablets. */
+@media (min-width: 64rem) {
+  .gridFive {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

@@ -1,0 +1,27 @@
+.card {
+  height: 100%;
+}
+
+/* Onsight's media slot is a 16:9 picture. This one holds a small icon at its
+   natural size. Can go once the Onsight Card has a small media option. */
+.card > :global(.isa-card__media) {
+  aspect-ratio: auto;
+  padding: var(--isa-space-4) var(--isa-space-4) 0;
+  background-color: transparent;
+}
+
+.icon {
+  display: block;
+  width: fit-content;
+  color: var(--isa-color-text-muted);
+}
+
+/* Two equal links that stay side by side in a narrow column. */
+.card :global(.isa-card__footer) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card :global(.isa-card__footer) > a {
+  padding-inline: var(--isa-space-2);
+}
