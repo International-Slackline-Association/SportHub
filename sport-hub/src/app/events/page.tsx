@@ -3,7 +3,7 @@ import ContestsTable from "./components/ContestsTable";
 import { getContestsData } from "@lib/data-services";
 import { ContestRecord } from "@lib/relational-types";
 import PageLayout from "@ui/PageLayout";
-import { FeaturedEventSection } from "@ui/FeaturedEventCard";
+import { FeaturedCompetitionsSection } from "@ui/CompetitionCard";
 import { randomS3Image } from "@utils/images";
 import { pickDistinct } from "@utils/featured";
 
@@ -40,7 +40,7 @@ export default async function Page() {
         <ContestsTable initialData={contestsData} />
       </section>
 
-      <FeaturedEventSection events={featuredEvents} />
+      <FeaturedCompetitionsSection contests={featuredEvents} />
     </PageLayout>
   );
 }

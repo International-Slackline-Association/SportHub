@@ -1,0 +1,29 @@
+.card {
+  height: 100%;
+}
+
+/* The placeholder is an icon, so it stays whole. */
+.card > :global(.isa-card__media) > .placeholder {
+  object-fit: contain;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--isa-space-1);
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: var(--isa-space-2);
+}
+
+.text {
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
