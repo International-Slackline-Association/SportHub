@@ -18,8 +18,8 @@ const Footer = () => {
         <Image
           alt="ISA Sport"
           height={70}
-          src="/static/images/sport-hub-logo.png"
-          width={120}
+          src="/static/images/isa-sport-white.svg"
+          width={121}
         />
       </div>
     </SiteFooter>
