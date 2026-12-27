@@ -41,7 +41,7 @@ export default function ContestDetails({
   return (
     <section>
       <div className="bg-subtle p-4 rounded-lg mb-4">
-        <h3 className="mb-2">Contests</h3>
+        <h2 className="mb-2">Contests</h2>
         <ContestTabGroup
           contests={contests}
           onChange={(tabId: string) => setActiveTab(Number(tabId))}
@@ -50,12 +50,12 @@ export default function ContestDetails({
       </div>
 
       <div className="bg-subtle p-4 rounded-lg mb-4">
-        <h3 className="mb-2">About</h3>
+        <h2 className="mb-2">About</h2>
         <ContestAbout contest={contest} />
       </div>
 
       <div className="flex flex-row flex-wrap justify-between items-center">
-        <h3 className="mb-2">Results</h3>
+        <h2 className="mb-2">Results</h2>
         <div className="flex flex-row gap-2 mb-2">
           {isAdmin && (
             <Button

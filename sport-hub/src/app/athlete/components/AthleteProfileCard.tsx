@@ -17,7 +17,7 @@ const ageFromBirthdate = (birthdate?: string) => {
 };
 
 /** Header of an athlete page, also used on the duplicate accounts page. */
-export const AthleteProfileCard = ({ disciplines = [], titleAs, ...athleteProfile }: AthleteProfileCardProps) => {
+export const AthleteProfileCard = ({ disciplines, titleAs, ...athleteProfile }: AthleteProfileCardProps) => {
   const { birthdate, city, country, gender, links, name, profileUrl, surname, thumbnailUrl, userSubTypes } = athleteProfile;
 
   const roles = userSubTypes?.map((t: string) => t.toUpperCase()) || ['ATHLETE'];
@@ -30,8 +30,8 @@ export const AthleteProfileCard = ({ disciplines = [], titleAs, ...athleteProfil
         { label: 'From', value: placeLabel({ city, country }) && <Place city={city} country={country} /> },
         {
           isWide: true,
-          label: disciplines.length === 1 ? 'Discipline' : 'Disciplines',
-          value: disciplines.length > 0 && (
+          label: disciplines?.length === 1 ? 'Discipline' : 'Disciplines',
+          value: !!disciplines?.length && (
             <ul className="flex flex-wrap gap-2">
               {disciplines.map((discipline) => (
                 <li key={discipline}><Discipline gender={gender} variant={discipline} /></li>

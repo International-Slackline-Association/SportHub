@@ -13,13 +13,13 @@ const linkLabel = (name: string, url: string) => {
 };
 
 type SocialLinksProps = {
-  links?: string[];
+  links?: string[] | null;
   /** Whose links they are, for the accessible names. */
   name: string;
 };
 
-export const SocialLinks = ({ links = [], name }: SocialLinksProps) => {
-  const urls = [...new Set(links.filter(Boolean).filter(isValidUrl).map(normalizeUrl))];
+export const SocialLinks = ({ links, name }: SocialLinksProps) => {
+  const urls = [...new Set((links ?? []).filter(Boolean).filter(isValidUrl).map(normalizeUrl))];
   if (!urls.length) return null;
 
   return (

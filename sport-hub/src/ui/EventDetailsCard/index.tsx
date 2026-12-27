@@ -1,5 +1,5 @@
 import type { EventOrganizer, EventRecord } from '@lib/relational-types';
-import { Place, placeLabel, ProfileHeader, type ProfileHeaderProps } from '@ui/ProfileHeader';
+import { Place, placeLabel, ProfileHeader } from '@ui/ProfileHeader';
 import { formatDateRange } from '@utils/dates';
 import { extractDomain } from '@utils/strings';
 import { isValidUrl, normalizeUrl, youtubeUrlFromLink } from '@utils/urls';
@@ -29,14 +29,14 @@ type EventLike = Partial<EventRecord> & {
   organizers?: EventOrganizer[];
 };
 
-type EventDetailsCardProps = Pick<ProfileHeaderProps, 'titleAs'> & {
+type EventDetailsCardProps = {
   event: EventLike;
 };
 
 /** Single day when the end date is missing, nothing when the start date is. */
-const formatDates = (startDate: string, endDate: string) => {
-  const start = new Date(startDate);
-  const end = new Date(endDate);
+const formatDates = (startDate?: string, endDate?: string) => {
+  const start = new Date(startDate || '');
+  const end = new Date(endDate || '');
   if (Number.isNaN(start.getTime())) return undefined;
   return formatDateRange(start, Number.isNaN(end.getTime()) ? start : end);
 };
@@ -48,22 +48,22 @@ const ExternalLink = ({ children, href }: { children: string; href: string }) =>
 );
 
 /** Header of an event page. */
-export const EventDetailsCard = ({ event, titleAs }: EventDetailsCardProps) => {
+export const EventDetailsCard = ({ event }: EventDetailsCardProps) => {
   const {
     city,
     country,
     endDate,
     links,
     name = '',
-    organizers = [],
+    organizers,
     profileUrl,
     startDate,
     thumbnailUrl,
     website,
   } = event;
 
-  const mainOrganizer = organizers.find((o) => o.role === 'organizer');
-  const coOrganizers = organizers.filter((o) => o.role === 'co-organizer');
+  const mainOrganizer = organizers?.find((o) => o.role === 'organizer');
+  const coOrganizers = organizers?.filter((o) => o.role === 'co-organizer') ?? [];
   const websiteUrl = website && isValidUrl(website) ? normalizeUrl(website) : undefined;
   // The form stores the event's YouTube video as its thumbnail
   const videoUrl = youtubeUrlFromLink(thumbnailUrl || '');
@@ -77,7 +77,7 @@ export const EventDetailsCard = ({ event, titleAs }: EventDetailsCardProps) => {
         {
           label: coOrganizers.length === 1 ? 'Co-organizer' : 'Co-organizers',
           value: coOrganizers.length > 0 && (
-            <ul className="flex flex-wrap gap-x-4">
+            <ul className="flex flex-wrap gap-x-4 gap-y-5">
               {coOrganizers.map((user, index) => (
                 <li key={user.userId || index}><NameLink {...user} /></li>
               ))}
@@ -92,7 +92,6 @@ export const EventDetailsCard = ({ event, titleAs }: EventDetailsCardProps) => {
       isSquare
       links={links}
       name={name}
-      titleAs={titleAs}
     />
   );
 };
