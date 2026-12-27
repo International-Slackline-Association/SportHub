@@ -54,6 +54,7 @@
   border-left: 1px solid var(--isa-color-border-default);
 }
 
+/* Featured Contest Card Styles */
 .actionRow {
   border-top: 1px solid var(--isa-color-text-muted);
   display: grid;
