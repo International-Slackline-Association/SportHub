@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import PageLayout from '@ui/PageLayout';
 import { FeaturedAthleteCard } from '@ui/FeaturedAthleteCard';
-import FeaturedContestCard from './components/FeaturedContestCard';
+import { FeaturedCompetitionsSection } from '@ui/CompetitionCard';
 import styles from '@ui/featuredSections.module.css';
 import { FeaturedCardGrid } from '@ui/FeaturedCardGrid';
 import { pickDistinct } from '@utils/featured';
@@ -49,26 +49,10 @@ export default async function Home() {
       {/* Hero + Rankings/Disciplines — client component handles crossfade on hover */}
       <DisciplineHeroSection />
 
-      {/* Featured Contests Section */}
-      {featuredContestsData.length > 0 && (
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Featured Competitions</h2>
-          <p className={styles.sectionSubtitle}>
-            Stay up to date with the latest competitions and events in the slacklining community.
-          </p>
-        </div>
-
-        <FeaturedCardGrid>
-          {featuredContestsData.map(contest => (
-            <FeaturedContestCard
-              key={contest.contestId || `${contest.eventId}-${contest.discipline}-${contest.gender}`}
-              contest={contest}
-            />
-          ))}
-        </FeaturedCardGrid>
-      </section>
-      )}
+      <FeaturedCompetitionsSection
+        contests={featuredContestsData}
+        subtitle="Stay up to date with the latest competitions and events in the slacklining community."
+      />
 
       {/* Featured Athletes Section */}
       <section className={styles.section}>
