@@ -25,11 +25,19 @@ const getContestSizeOption = (
 const getContestSizeTrophyCount = (contestSize: ContestType) =>
   contestSizeOptions.findIndex(({ value }) => value === contestSize) + 1;
 
-
-const CONTEST_SIZE_LOGOS: Partial<Record<ContestType, string>> = {
-  MASTERS: "/static/images/masters_series.svg",
-  WORLD_CUP: "/static/images/world_cup_series.svg",
-  WORLD_CHAMPIONSHIP: "/static/images/world_championship_series.svg",
+const CONTEST_SIZE_LOGOS: Partial<Record<ContestType, { black: string; color: string }>> = {
+  MASTERS: {
+    black: "/static/images/masters_series_black.svg",
+    color: "/static/images/masters_series.svg",
+  },
+  WORLD_CUP: {
+    black: "/static/images/world_cup_series_black.svg",
+    color: "/static/images/world_cup_series.svg",
+  },
+  WORLD_CHAMPIONSHIP: {
+    black: "/static/images/world_championship_series_black.svg",
+    color: "/static/images/world_championship_series.svg",
+  },
 };
 
 const CONTEST_SIZE_LOGOS_WIDTH: Partial<Record<ContestType, number>> = {
@@ -42,6 +50,8 @@ const TROPHY_SIZES = { sm: 12, md: 16, lg: 20 };
 
 interface Props {
   className?: string;
+  /** Black by default, because the logos often repeat. Use color where a logo shows once. */
+  logoVariant?: "black" | "color";
   showIcon?: boolean;
   showLogo?: boolean;
   singleIcon?: boolean;
@@ -52,6 +62,7 @@ interface Props {
 
 const ContestSize = ({
   className,
+  logoVariant = "black",
   showIcon = true,
   showLogo = true,
   size = "md",
@@ -65,7 +76,7 @@ const ContestSize = ({
     return null;
   }
 
-  const logoUrl = CONTEST_SIZE_LOGOS[contestSize] || "";
+  const logoUrl = CONTEST_SIZE_LOGOS[contestSize]?.[logoVariant];
   const logoWidth = CONTEST_SIZE_LOGOS_WIDTH[contestSize];
   if (showLogo && logoUrl) {
     return (
