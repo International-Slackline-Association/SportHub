@@ -5,7 +5,7 @@ import { extractDomain } from '@utils/strings';
 import { isValidUrl, normalizeUrl, youtubeUrlFromLink } from '@utils/urls';
 import { NameLink } from 'src/app/events/[eventId]/components/ContestAbout';
 
-const linkClassName = 'text-link underline hover:text-link-hover';
+const linkClassName = 'text-link hover:text-link-hover';
 const missingImageSrc = '/static/images/missing-event-image.svg';
 
 type EventLike = Partial<EventRecord> & {

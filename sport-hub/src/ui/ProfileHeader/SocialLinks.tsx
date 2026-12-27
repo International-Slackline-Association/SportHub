@@ -1,4 +1,5 @@
 import { networkFor, SocialIcon } from 'react-social-icons';
+import { cn } from '@utils/cn';
 import { extractDomain } from '@utils/strings';
 import { isValidUrl, normalizeUrl } from '@utils/urls';
 import styles from './styles.module.css';
@@ -28,7 +29,7 @@ export const SocialLinks = ({ links = [], name }: SocialLinksProps) => {
           <SocialIcon
             aria-label={linkLabel(name, url)}
             bgColor="transparent"
-            className={styles.icon}
+            className={cn(styles.icon, networkFor(url) === 'facebook' && styles.facebook)}
             fgColor="currentColor"
             rel="noopener noreferrer"
             style={{ height: '2.75rem', width: '2.75rem' }}
