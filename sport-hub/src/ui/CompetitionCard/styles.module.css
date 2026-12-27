@@ -2,23 +2,9 @@
   height: 100%;
 }
 
-/* Workaround until the Onsight Card has this (ISA-137): keeps a Next.js `fill`
-   image inside the media slot. */
-.card > :global(.isa-card__media) {
-  position: relative;
-}
-
-.card > :global(.isa-card__media) > img {
-  object-fit: cover;
-}
-
 /* The placeholder is an icon, so it stays whole. */
 .card > :global(.isa-card__media) > .placeholder {
   object-fit: contain;
-}
-
-.card :global(.isa-card__title) {
-  overflow-wrap: anywhere;
 }
 
 .details {
@@ -35,7 +21,6 @@
 
 .text {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .icon {
