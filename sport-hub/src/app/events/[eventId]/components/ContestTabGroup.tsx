@@ -35,8 +35,10 @@ export const ContestTabGroup = ({ className, contests, ...tabsProps }: Omit<Tabs
                 {disciplineName}
               </span>
               <span className={styles.details}>
-                <Gender value={(gender || "") as ContestGender} />
-                <AgeCategory variant={(ageCategory || "") as AgeCategory} />
+                <span className={styles.group}>
+                  <Gender value={(gender || "") as ContestGender} />
+                  <AgeCategory variant={(ageCategory || "") as AgeCategory} />
+                </span>
                 <ContestSize showIcon={false} showLogo={false} value={contestSize as ContestType} />
               </span>
             </span>

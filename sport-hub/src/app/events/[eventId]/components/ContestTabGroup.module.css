@@ -1,7 +1,7 @@
 /* Contest cards on top of Onsight's pill tabs, which keep the keyboard and
    screen reader behavior. The grid wraps, so every contest stays visible. */
 .cards {
-  --card-min-width: min(10.5rem, calc((100% - var(--isa-space-2)) / 2));
+  --card-min-width: min(11.5rem, calc((100% - var(--isa-space-2)) / 2));
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width), 1fr));
   gap: var(--isa-space-2);
@@ -50,12 +50,44 @@
   font-size: var(--isa-font-size-sm);
 }
 
+/* Gender and age share a line, except on phones too narrow for "Women" and
+   "All Ages" side by side. There every card stacks them, so cards match. */
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--isa-space-2);
+}
+
 /* "World Championship" wraps on the narrowest phones. */
 .details span {
   white-space: normal;
 }
 
+@media (min-width: 24rem) {
+  .group {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--isa-space-1);
+  }
+}
+
+/* Two cards per row leave little width, so tighten the line. */
+@media (min-width: 24rem) and (max-width: 39.99rem) {
+  .group > span {
+    gap: var(--isa-space-1);
+  }
+
+  .group > :global(.isa-badge) {
+    padding-inline: var(--isa-space-1);
+  }
+}
+
 @media (min-width: 40rem) {
+  .group {
+    gap: var(--isa-space-1) var(--isa-space-2);
+  }
+
   .cards {
     gap: var(--isa-space-4);
   }
