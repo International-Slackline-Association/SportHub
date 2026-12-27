@@ -7,10 +7,12 @@ type FeaturedCardGridProps = PropsWithChildren<{
   columns?: 3 | 5;
   /** Tailwind min-width class for each card in the mobile scroller. */
   itemMinWidth?: string;
+  /** Stack the cards on phones instead of the horizontal scroll. For short cards. */
+  stackOnMobile?: boolean;
 }>;
 
 /**
- * Featured card rows: scroll on phones, equal columns that fill isa-main from
+ * Featured card rows: scroll (or stack) on phones, equal columns that fill isa-main from
  * sm up. One DOM tree — avoids duplicating children and fighting Tailwind hidden
  * with module CSS display:grid.
  */
@@ -18,6 +20,7 @@ export function FeaturedCardGrid({
   children,
   columns = 3,
   itemMinWidth = 'min-w-72',
+  stackOnMobile = false,
 }: FeaturedCardGridProps) {
   const items = Children.toArray(children);
   const desktopGrid = columns === 5 ? styles.gridFive : styles.gridThree;
@@ -25,12 +28,14 @@ export function FeaturedCardGrid({
   return (
     <div
       className={cn(
-        'flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory sm:grid sm:overflow-visible sm:pb-0 sm:snap-none',
+        stackOnMobile
+          ? 'flex flex-col gap-4 sm:grid'
+          : 'flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory sm:grid sm:overflow-visible sm:pb-0 sm:snap-none',
         desktopGrid,
       )}
     >
       {items.map((child, index) => (
-        <Item key={childKey(child, index)} className={itemMinWidth}>
+        <Item key={childKey(child, index)} className={stackOnMobile ? undefined : itemMinWidth}>
           {child}
         </Item>
       ))}
@@ -38,7 +43,7 @@ export function FeaturedCardGrid({
   );
 }
 
-function Item({ children, className }: { children: ReactNode; className: string }) {
+function Item({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn(className, 'shrink-0 snap-start sm:min-w-0 sm:w-auto sm:shrink')}>
       {children}
