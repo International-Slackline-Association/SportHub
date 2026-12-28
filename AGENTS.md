@@ -41,6 +41,15 @@ Some scripts write to the live AWS tables, and most don't ask for confirmation. 
 
 Never read, print or commit `.env*` files. For local work use the scripts without `aws` in the name. The AWS setup is described in [sport-hub/CLAUDE.md](sport-hub/CLAUDE.md).
 
+## Branches, commits and PRs
+
+- Never push to `main`. Branch from it, and open one small pull request per issue. If your work needs a pull request that is still open, branch from that one, set it as the base and say so.
+- Branch names: `<name>/isa-123-short-title` for people. Agents keep the branch their tool gives them, such as `claude/…`.
+- Commit messages and PR titles say what changes, with the Linear key at the end: `Close the user menu on Escape (ISA-101)`. A prefix such as `fix(events):` is fine too.
+- Fill in the [pull request template](.github/pull_request_template.md). UI changes need before and after screenshots.
+- The repo is public. Leave secrets, personal data and links to private AI sessions out of commits and pull requests.
+- Agents don't merge or approve pull requests. A person does.
+
 ## Hard rules
 
 - New pages use `PageLayout` from `@ui/PageLayout`. Page width and padding come from the root layout, so don't add your own.
