@@ -28,7 +28,7 @@ export default function ContestDetails({
 
   if (!contest) {
     return (
-      <EmptyState title="No contests for this event">
+      <EmptyState title="No contests for this event" titleAs="h2">
         Contests added to this event will show up here.
       </EmptyState>
     );
@@ -41,17 +41,17 @@ export default function ContestDetails({
   return (
     <section>
       <div className="bg-subtle p-4 rounded-lg mb-4">
-        <h3 className="mb-2">Contests</h3>
+        <h2 className="mb-2">Contests</h2>
         <ContestCards contests={contests} selectedContest={contest} />
       </div>
 
       <div className="bg-subtle p-4 rounded-lg mb-4">
-        <h3 className="mb-2">About</h3>
+        <h2 className="mb-2">About</h2>
         <ContestAbout contest={contest} />
       </div>
 
       <div className="flex flex-row flex-wrap justify-between items-center">
-        <h3 className="mb-2">Results</h3>
+        <h2 className="mb-2">Results</h2>
         <div className="flex flex-row gap-2 mb-2">
           {isAdmin && (
             <Button
@@ -76,7 +76,7 @@ export default function ContestDetails({
       {contest?.results?.length > 0 ? (
         <ResultsTable data={contest.results} />
       ) : (
-        <EmptyState title="No results yet" titleAs="h4" plain>
+        <EmptyState title="No results yet" titleAs="h3" plain>
           Results show up here once they are recorded.
         </EmptyState>
       )}

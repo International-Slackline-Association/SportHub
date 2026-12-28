@@ -46,7 +46,7 @@ const ContestCard = ({ contest, selected }: ContestCardProps) => {
   return (
     <Card
       size="small"
-      titleAs="h4"
+      titleAs="h3"
       selected={selected}
       href={`?contest=${encodeURIComponent(contestId)}`}
       linkAs={ContestLink}

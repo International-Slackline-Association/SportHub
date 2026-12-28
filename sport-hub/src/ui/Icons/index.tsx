@@ -1,7 +1,6 @@
 export { ArrowRightIcon } from './ArrowRightIcon';
 export { CalendarIcon } from './CalendarIcon';
 export { ChevronIcon } from './ChevronIcon';
-export { CopyIcon } from './CopyIcon';
 export { FreestyleHighlineIcon } from './FreestyleHighlineIcon';
 export { LocationIcon } from './LocationIcon';
 export { RiggingIcon } from './RiggingIcon';
