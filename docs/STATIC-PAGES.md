@@ -55,13 +55,11 @@ pnpm build
 
 For production builds on AWS Amplify:
 
-1. **Data must exist** in your remote DynamoDB table before build
-2. **Sync your local data** to remote before deploying:
-   ```bash
-   pnpm sync:recreate
-   ```
-3. **Deploy** - Amplify build will fetch from remote DynamoDB
-4. Pages will be pre-rendered with live data
+1. **Data must exist** in the remote DynamoDB tables before the build. In production it already does.
+2. **Deploy** - Amplify build will fetch from remote DynamoDB
+3. Pages will be pre-rendered with live data
+
+⚠️ Don't run `pnpm sync:recreate` before a deploy. It **deletes** the remote tables and rebuilds them from your local data.
 
 If there's no data at build time, pages will still build but show empty state.
 
@@ -132,25 +130,18 @@ pnpm db:seed
 pnpm build
 pnpm start
 
-# 3. Sync to remote DynamoDB
-pnpm sync:recreate
-
-# 4. Deploy to Amplify
+# 3. Deploy to Amplify
 git push
 
-# Pages will be pre-rendered with your data!
+# Pages will be pre-rendered with the data in the remote tables
 ```
 
 ### Workflow 2: Update Data & Refresh Pages
 
 ```bash
-# 1. Update data locally
-pnpm db:seed  # or manually add data
+# 1. Update the data (in the app, or with a migration script)
 
-# 2. Sync to remote
-pnpm sync:import
-
-# 3. Revalidate pages (production)
+# 2. Revalidate pages (production)
 pnpm revalidate:all
 
 # OR wait up to 1 hour for automatic refresh

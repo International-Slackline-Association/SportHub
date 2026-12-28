@@ -71,7 +71,7 @@ pnpm db:local
 DYNAMODB_LOCAL=true DYNAMODB_ENDPOINT=http://localhost:8000 AWS_REGION=us-east-2 npx tsx src/lib/db-setup.ts
 
 # 3. Seed data (requires manual script execution)
-DYNAMODB_LOCAL=true DYNAMODB_ENDPOINT=http://localhost:8000 AWS_REGION=us-east-2 npx tsx src/lib/seed-local-db.ts seed
+DYNAMODB_LOCAL=true DYNAMODB_ENDPOINT=http://localhost:8000 AWS_REGION=us-east-2 npx tsx src/lib/migrations/seed-local-db.ts seed
 ```
 
 ## Test Pages
@@ -79,7 +79,6 @@ DYNAMODB_LOCAL=true DYNAMODB_ENDPOINT=http://localhost:8000 AWS_REGION=us-east-2
 Once seeded, visit these pages to test functionality:
 
 - **`/test_LOCAL`** - Main database testing interface
-- **`/relational-demo`** - Demonstrates relational data structure
 - **`/admin/user-management`** - User management (list, edit, set roles)
 - **`/test_CSR`** - Client-side rendering tests
 

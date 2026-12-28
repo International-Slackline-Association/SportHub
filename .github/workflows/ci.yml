@@ -31,7 +31,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: sport-hub/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - name: Types, lint and unit tests
+      - name: Types, lint, unit tests and docs paths
         run: pnpm verify
       - name: Build
         run: pnpm build

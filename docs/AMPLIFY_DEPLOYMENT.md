@@ -27,7 +27,7 @@ SportHub is deployed on AWS Amplify with the following setup:
 
 - **Repository Structure:** Monorepo (app in `sport-hub/` directory)
 - **Build Tool:** pnpm
-- **Framework:** Next.js 15.3.4 with Turbopack
+- **Framework:** Next.js 15.5 with Turbopack
 - **Node Version:** 20 (via nvm)
 - **Authentication:** NextAuth v5 with AWS Cognito
 
