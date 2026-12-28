@@ -142,7 +142,7 @@ Add to `~/.claude.json`:
 
 ## 5. CLAUDE.md
 
-The project `CLAUDE.md` (`sport-hub/CLAUDE.md`) is intentionally minimal — it just points Claude at MemPalace and Obsidian. All detailed project knowledge lives in MemPalace.
+The repo rules are in the root `AGENTS.md`, which the root `CLAUDE.md` imports. `sport-hub/CLAUDE.md` is intentionally minimal — it points Claude at MemPalace and Obsidian and describes the AWS setup. All detailed project knowledge lives in MemPalace.
 
 See [`claude-md-reference.md`](./claude-md-reference.md) for the full original reference that was migrated into MemPalace.
 
