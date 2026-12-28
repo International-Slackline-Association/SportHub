@@ -1,6 +1,6 @@
 /**
  * Unit tests for the rejection reasons reviewers pick.
- * Run with: pnpm test:records
+ * Run with: pnpm test
  */
 
 import { test } from 'node:test';
