@@ -1,5 +1,6 @@
-# Claude customization files
-.claude/
+# Claude Code: personal files stay out of git, the shared settings are committed
+**/.claude/*
+!**/.claude/settings.json
 .mcp.json
 
 .DS_Store

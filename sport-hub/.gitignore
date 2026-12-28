@@ -51,8 +51,9 @@ src/lib/*.json
 
 AWSCLIV2.pkg
 
-# claude\
+# claude (the .claude folder itself is handled in the root .gitignore)
 *.claude
+!.claude/
 
 # database sync
 sport-hub/src/mocks/data-exports/isa-rankings-export.json
