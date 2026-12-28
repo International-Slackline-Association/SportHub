@@ -44,10 +44,11 @@ Developer reference hub. The root [`README.md`](../README.md) covers quick start
 
 ## AI Tooling — How It Works
 
-Three systems keep Claude productive without a bloated `CLAUDE.md`:
+The rules for every AI tool are in the root [`AGENTS.md`](../AGENTS.md), which the root `CLAUDE.md` imports. Three more systems keep Claude productive without bloated instruction files:
 
 ```
-sport-hub/CLAUDE.md          ← loaded every session (keep lean — rules + pointers only)
+AGENTS.md                    ← repo rules, for every AI tool
+sport-hub/CLAUDE.md          ← Claude tooling and AWS setup (keep lean)
          │
          └─ session start: search MemPalace ──→ sporthub wing
                                                  (decisions, architecture, solved problems)
@@ -55,22 +56,18 @@ sport-hub/CLAUDE.md          ← loaded every session (keep lean — rules + poi
          └─ ideas / research ─────────────────→ Obsidian vault
 ```
 
-### CLAUDE.md — keep it lean
+### AGENTS.md and CLAUDE.md — keep them lean
 
-`sport-hub/CLAUDE.md` is injected verbatim into every Claude session. It should stay under ~150 lines.
+Both are loaded in full, so each should stay under ~150 lines.
 
-**What belongs in CLAUDE.md:**
-- Session start protocol (MemPalace search block — do not remove)
-- `pnpm` commands and path aliases
-- DB schema key patterns (sort keys, GSI names)
-- Layout rules and critical constraints
+**What belongs in `AGENTS.md`:** commands, path aliases, layout rules, the design system rules and critical constraints. Anything every AI tool needs.
 
-**What does NOT belong in CLAUDE.md:**
+**What belongs in `sport-hub/CLAUDE.md`:** the session start protocol (MemPalace search block — do not remove) and the AWS setup.
+
+**What does NOT belong in either:**
 - Architecture explanations → `docs/`
 - Implementation details → MemPalace or source comments
 - Anything already in a doc file → link to it, don't copy it
-
-When CLAUDE.md grows past ~150 lines, audit it. Move prose to `docs/`, file decisions into MemPalace, and leave only the lookup-table content.
 
 ### MemPalace — project memory
 
@@ -128,4 +125,4 @@ If that returns the auth architecture drawer, you're good. If not, re-run option
 - Schema and query patterns → `docs/schema/`
 - Setup and ops guides → `docs/` root
 - Solved problems and non-obvious decisions → MemPalace (not docs)
-- Do not duplicate content between CLAUDE.md and docs — link, don't copy
+- Do not duplicate content between AGENTS.md, CLAUDE.md and docs — link, don't copy
