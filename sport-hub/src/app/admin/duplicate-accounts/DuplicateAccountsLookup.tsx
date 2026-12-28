@@ -42,6 +42,7 @@ const AthletePreview = ({
       <AthleteProfileCard
         {...profile}
         disciplines={[...new Set(participationRecords.map((p) => p.discipline).filter(Boolean))] as Discipline[]}
+        titleAs="h2"
       />
       <div className="space-y-1 text-sm text-default">
         <p>User ID: {profile.userId}</p>

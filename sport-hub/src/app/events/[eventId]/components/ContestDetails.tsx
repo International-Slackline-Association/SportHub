@@ -1,9 +1,9 @@
 'use client';
 import Link from 'next/link';
 
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import ResultsTable from './ResultsTable';
-import { ContestTabGroup } from './ContestTabGroup';
+import { ContestCards } from './ContestCards';
 import { ContestAbout } from './ContestAbout';
 import { Button, EmptyState } from '@slacklineinternational/onsight/react';
 import { ContestRecord } from '@lib/relational-types';
@@ -12,7 +12,6 @@ export type ContestDetailsProps = {
   contests: ContestRecord[];
   eventId: string;
   eventName: string;
-  initialTab?: number;
   isAdmin?: boolean;
 };
 
@@ -20,15 +19,16 @@ export default function ContestDetails({
   contests,
   eventId,
   eventName,
-  isAdmin = false,
-  initialTab = 0
+  isAdmin = false
 }: ContestDetailsProps) {
-  const [activeTab, setActiveTab] = useState(initialTab);
-  const contest = contests[activeTab] ?? contests[0];
+  // A ?contest= link may point to a contest that no longer exists
+  // (e.g. after the event was edited); fall back to the first contest.
+  const requestedId = useSearchParams().get('contest');
+  const contest = contests.find(({ contestId }) => contestId === requestedId) ?? contests[0];
 
   if (!contest) {
     return (
-      <EmptyState title="No contests for this event">
+      <EmptyState title="No contests for this event" titleAs="h2">
         Contests added to this event will show up here.
       </EmptyState>
     );
@@ -41,21 +41,17 @@ export default function ContestDetails({
   return (
     <section>
       <div className="bg-subtle p-4 rounded-lg mb-4">
-        <h3 className="mb-2">Contests</h3>
-        <ContestTabGroup
-          contests={contests}
-          onChange={(tabId: string) => setActiveTab(Number(tabId))}
-          value={String(activeTab)}
-        />
+        <h2 className="mb-2">Contests</h2>
+        <ContestCards contests={contests} selectedContest={contest} />
       </div>
 
       <div className="bg-subtle p-4 rounded-lg mb-4">
-        <h3 className="mb-2">About</h3>
+        <h2 className="mb-2">About</h2>
         <ContestAbout contest={contest} />
       </div>
 
       <div className="flex flex-row flex-wrap justify-between items-center">
-        <h3 className="mb-2">Results</h3>
+        <h2 className="mb-2">Results</h2>
         <div className="flex flex-row gap-2 mb-2">
           {isAdmin && (
             <Button
@@ -80,7 +76,7 @@ export default function ContestDetails({
       {contest?.results?.length > 0 ? (
         <ResultsTable data={contest.results} />
       ) : (
-        <EmptyState title="No results yet" titleAs="h4" plain>
+        <EmptyState title="No results yet" titleAs="h3" plain>
           Results show up here once they are recorded.
         </EmptyState>
       )}

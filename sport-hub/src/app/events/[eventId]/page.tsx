@@ -12,12 +12,10 @@ import { roleHasPermission } from 'src/types/rbac';
 
 interface EventPageProps {
   params: Promise<{ eventId: string }>;
-  searchParams: Promise<{ contest?: string }>;
 }
 
-export default async function EventPage({ params, searchParams }: EventPageProps) {
+export default async function EventPage({ params }: EventPageProps) {
   const { eventId } = await params;
-  const { contest: contestIdParam } = await searchParams;
   const decodedEventId = decodeURIComponent(eventId);
   const session = await auth();
   const isAdmin = roleHasPermission(session?.user?.roles, 'events:edit');
@@ -54,8 +52,8 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       organizers: event.organizers,
     };
 
-    // Process contests into clean tab data on the server.
-    const contestTabs: ContestRecord[] = eventContests.map(contest => {
+    // Process contests into clean contest data on the server.
+    const contestRecords: ContestRecord[] = eventContests.map(contest => {
       const judges = ((contest.judges || []).map(
         (j: ContestJudge) => {
           const pendingUser = j.pendingUser;
@@ -93,13 +91,6 @@ export default async function EventPage({ params, searchParams }: EventPageProps
       };
     });
 
-    // A ?contest= link may point to a contest that no longer exists
-    // (e.g. after the event was edited); fall back to the first tab.
-    const requestedTab = contestIdParam
-      ? eventContests.findIndex(c => c.contestId === contestIdParam)
-      : 0;
-    const initialTab = Math.max(requestedTab, 0);
-
     return (
       <PageLayout>
         <div className="space-y-6">
@@ -107,8 +98,7 @@ export default async function EventPage({ params, searchParams }: EventPageProps
           <ContestDetails
             eventId={decodedEventId}
             eventName={event.eventName}
-            contests={contestTabs}
-            initialTab={initialTab}
+            contests={contestRecords}
             isAdmin={isAdmin}
           />
         </div>
