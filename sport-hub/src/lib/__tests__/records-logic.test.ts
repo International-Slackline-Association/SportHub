@@ -1,6 +1,6 @@
 /**
  * Unit tests for the pure world-record / world-first rules.
- * Run with: pnpm test:records
+ * Run with: pnpm test
  */
 
 import { test } from 'node:test';

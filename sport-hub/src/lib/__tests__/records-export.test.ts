@@ -1,6 +1,6 @@
 /**
  * Unit tests for the CSV helpers of the records export.
- * Run with: pnpm test:records
+ * Run with: pnpm test
  */
 
 import { test } from 'node:test';

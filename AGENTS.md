@@ -20,13 +20,11 @@ Import aliases: `@ui/*`, `@utils/*`, `@types/*`, `@mocks/*` and `@lib/*` map to 
 From `sport-hub/`, before every commit:
 
 ```bash
-pnpm install         # first time only
-npx tsc --noEmit     # types
-pnpm lint            # no warnings
-pnpm test            # unit tests, no database needed
+pnpm install    # first time only
+pnpm verify     # types, lint (no warnings) and unit tests; no database needed
 ```
 
-CI also runs `pnpm build` and `pnpm check:cache-safety`, which needs a finished build.
+CI runs the same command, then `pnpm build` and `pnpm check:cache-safety`, which needs a finished build. To run one check on its own, use `pnpm typecheck`, `pnpm lint` or `pnpm test`.
 
 To run the app with local data (needs Docker): `pnpm db:local && pnpm db:setup && pnpm db:seed`, then `pnpm test:local`. Details are in [docs/db-setup.md](docs/db-setup.md).
 

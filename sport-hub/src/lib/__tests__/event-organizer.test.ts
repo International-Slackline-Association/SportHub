@@ -1,6 +1,6 @@
 /**
  * Unit tests for changing the organizer of an event (issue #104).
- * Run with: pnpm test:records
+ * Run with: pnpm test
  */
 
 import { test } from 'node:test';

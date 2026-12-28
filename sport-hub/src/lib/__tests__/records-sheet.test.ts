@@ -1,6 +1,6 @@
 /**
  * Unit tests for reading the new World Records sheet.
- * Run with: pnpm test:records
+ * Run with: pnpm test
  */
 
 import { test } from 'node:test';

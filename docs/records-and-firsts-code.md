@@ -73,7 +73,7 @@ instead of scanning.
 | `pnpm db:setup` | Creates the local tables, including `sporthub-records`. |
 | `pnpm records:import:dry-run` / `:execute` | One-time import of the certificates sheet into the local table, with a report. `--file` reads a JSON export instead of the sheet. |
 | `pnpm records:categories:migrate:execute` | Local migration to the simplified category fields; also renames the entry field `list` to `gender` with contest values (MEN_ONLY, WOMEN_ONLY, MIXED). |
-| `pnpm test:records` | Unit tests for `records-logic.ts` (node:test via tsx). |
+| `pnpm test` | Unit tests, including `records-logic.ts` (node:test via tsx). |
 
 Email settings: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `RECORDS_REVIEW_EMAIL`,
 `RECORDS_COMMUNICATION_EMAIL`, `SITE_URL` (public base URL for email links and the fallback certificate QR code; falls back to `AUTH_URL`, see `docs/AMPLIFY_DEPLOYMENT.md`), `ISA_TOOLS_CLIENT_ID` / `ISA_TOOLS_CLIENT_SECRET` (signed certificate QR codes). Without `SMTP_HOST`, or with `DYNAMODB_LOCAL=true`, emails are logged only.

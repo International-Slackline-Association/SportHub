@@ -1,6 +1,6 @@
 /**
  * Unit tests for signed certificate QR codes (isa-tools POST /v1/sign with a client-credentials token).
- * Run with: pnpm test:records
+ * Run with: pnpm test
  */
 
 import { test } from 'node:test';
