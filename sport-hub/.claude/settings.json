@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(pnpm *:aws*:execute*)",
+      "Bash(npm *:aws*:execute*)",
+      "Bash(pnpm *db:setup:aws*)",
+      "Bash(npm *db:setup:aws*)",
+      "Bash(pnpm *sync:all*)",
+      "Bash(npm *sync:all*)",
+      "Bash(pnpm *sync:recreate*)",
+      "Bash(npm *sync:recreate*)",
+      "Bash(pnpm *sync-dynamodb*)",
+      "Bash(npx *sync-dynamodb*)",
+      "Bash(tsx *sync-dynamodb*)",
+      "Bash(pnpm *rebuild-tables*)",
+      "Bash(npx *rebuild-tables*)",
+      "Bash(tsx *rebuild-tables*)",
+      "Bash(pnpm *.env.production*)",
+      "Bash(npx *.env.production*)",
+      "Bash(tsx *.env.production*)",
+      "Bash(node *.env.production*)",
+      "Bash(env *.env.production*)",
+      "Bash(source *.env.production*)",
+      "Bash(. *.env.production*)",
+      "Bash(aws *dynamodb delete-table*)",
+      "Read(.env.production)"
+    ]
+  }
+}
