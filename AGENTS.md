@@ -21,10 +21,10 @@ From `sport-hub/`, before every commit:
 
 ```bash
 pnpm install    # first time only
-pnpm verify     # types, lint (no warnings) and unit tests; no database needed
+pnpm verify     # types, lint (no warnings), unit tests and docs paths; no database needed
 ```
 
-CI runs the same command, then `pnpm build` and `pnpm check:cache-safety`, which needs a finished build. To run one check on its own, use `pnpm typecheck`, `pnpm lint` or `pnpm test`.
+CI runs the same command, then `pnpm build` and `pnpm check:cache-safety`, which needs a finished build. To run one check on its own, use `pnpm typecheck`, `pnpm lint`, `pnpm test` or `pnpm check:docs`.
 
 To run the app with local data (needs Docker): `pnpm db:local && pnpm db:setup && pnpm db:seed`, then `pnpm test:local`. Details are in [docs/db-setup.md](docs/db-setup.md).
 

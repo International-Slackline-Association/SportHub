@@ -8,7 +8,7 @@ Next.js application for sports management, athlete profiles, and competition ran
 
 ## Tech Stack
 
-- **Framework**: Next.js 15.3 · App Router · Turbopack
+- **Framework**: Next.js 15.5 · App Router · Turbopack
 - **Runtime**: React 19 · TypeScript 5
 - **Styling**: Tailwind CSS 4.0
 - **Database**: AWS DynamoDB (local Docker + remote AWS)
@@ -41,7 +41,7 @@ SportHub/
 ├── sport-hub/          # Next.js application (src/, scripts/, public/)
 ├── docs/               # Architecture, API reference, setup guides
 │   └── README.md       # ← start here for everything beyond quick start
-└── mempalace.yaml      # AI memory palace config (sporthub wing)
+└── AGENTS.md           # Rules for AI coding agents (CLAUDE.md imports it)
 ```
 
 ## Documentation
