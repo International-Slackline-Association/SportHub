@@ -124,7 +124,8 @@
   padding-top: var(--isa-space-3);
 }
 
-.wide {
+.wide,
+.ownRow {
   grid-column: 1 / -1;
 }
 
@@ -226,6 +227,10 @@
     grid-area: 2 / 2 / 3 / 4;
     gap: var(--isa-space-3) var(--isa-space-10);
     padding-top: var(--isa-space-4);
+  }
+
+  .ownRow {
+    flex-basis: 100%;
   }
 }
 

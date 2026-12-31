@@ -229,6 +229,7 @@ Build output: pages should show `○` (Static), not `ƒ` (Dynamic).
 `/world_records` fetches data from Google Sheets via `src/lib/google-sheets.ts`.
 
 - **Sheets**: "World Records" and "World Firsts" tabs
+- **Certifications on athlete profiles**: "Instructors" and "Riggers" tabs, read in `src/lib/certifications-service.ts` (rules in `src/lib/certifications.ts`) and cached for a day. People are matched by ISA id or by the email of their ISA account, never by the SportHub profile email, which users can edit
 - **Auth**: Google service account (lazy-initialized, throws at call time not import time)
 - **Spreadsheet ids**: constants `CERTIFICATES_AND_FIRSTS_SPREADSHEET_ID` and `WORLD_RECORDS_SPREADSHEET_ID` in `src/utils/spreadsheets.ts`
 - **Required env vars**: `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`

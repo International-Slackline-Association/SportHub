@@ -7,6 +7,8 @@ import styles from './styles.module.css';
 export { Place, placeLabel } from './Place';
 
 export type ProfileDetail = {
+  /** Starts a new row and fills it, at every width. */
+  hasOwnRow?: boolean;
   label: string;
   /** The detail is left out when this is empty. */
   value: ReactNode;
@@ -63,8 +65,8 @@ export const ProfileHeader = ({
         <SocialLinks links={links} name={name} />
         {shownDetails.length > 0 && (
           <dl className={styles.details}>
-            {shownDetails.map(({ isWide, label, value }) => (
-              <div className={cn(isWide && styles.wide)} key={label}>
+            {shownDetails.map(({ hasOwnRow, isWide, label, value }) => (
+              <div className={cn(isWide && styles.wide, hasOwnRow && styles.ownRow)} key={label}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
