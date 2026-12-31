@@ -1,5 +1,6 @@
 import { Alert } from '@slacklineinternational/onsight/react';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { getCertifications } from '@lib/certifications-service';
 import { getUserIdByAthleteSlug } from '@lib/user-query-service';
 import { AthleteProfileCard } from '../components/AthleteProfileCard';
 import AthleteDataTabs from '../components/AthleteDataTabs';
@@ -53,12 +54,14 @@ export default async function AthleteProfilePage({ params }: AthleteProfilePageP
     permanentRedirect(`/athlete/${encodeURIComponent(profile.athleteSlug)}`);
   }
 
+  const certifications = await getCertifications(profile.isaUsersId);
   const disciplines = [...new Set(contests?.map(c => c.discipline as Discipline))].filter(Boolean);
 
   return (
     <div className="stack gap-4">
       <AthleteProfileCard
         {...profile}
+        certifications={certifications}
         disciplines={disciplines}
       />
       <section>

@@ -165,10 +165,12 @@ export const getWorldRecordsSheet = async (): Promise<WorldRecordRow[]> => {
     .sort((a, b) => parseDateForSort(b.date) - parseDateForSort(a.date)); // newest first
 };
 /**
- * Raw rows of a certificates sheet tab ("World Records" / "World Firsts"),
- * header row first. Used by the one-time import into the records table.
+ * Raw rows of a certificates sheet tab, header row first. The record tabs are used by the
+ * one-time import into the records table, the other two for the certifications on profiles.
  */
-export const getCertificatesSheetValues = (sheet: 'World Records' | 'World Firsts'): Promise<string[][]> =>
+export const getCertificatesSheetValues = (
+  sheet: 'World Records' | 'World Firsts' | 'Instructors' | 'Riggers',
+): Promise<string[][]> =>
   getSpreadsheetValues(CERTIFICATES_AND_FIRSTS_SPREADSHEET_ID, sheet);
 
 /**

@@ -1,8 +1,11 @@
+import { Badge } from '@slacklineinternational/onsight/react';
 import { Discipline, Role } from '@ui/Badge';
 import { Place, placeLabel, ProfileHeader, type ProfileHeaderProps } from '@ui/ProfileHeader';
+import { CERTIFICATION_LABELS, type Certification } from '@lib/certifications';
 import { UserProfileRecord } from '@lib/relational-types';
 
 type AthleteProfileCardProps = UserProfileRecord & Pick<ProfileHeaderProps, 'titleAs'> & {
+  certifications?: Certification[];
   disciplines?: Discipline[];
 }
 
@@ -17,7 +20,7 @@ const ageFromBirthdate = (birthdate?: string) => {
 };
 
 /** Header of an athlete page, also used on the duplicate accounts page. */
-export const AthleteProfileCard = ({ disciplines, titleAs, ...athleteProfile }: AthleteProfileCardProps) => {
+export const AthleteProfileCard = ({ certifications, disciplines, titleAs, ...athleteProfile }: AthleteProfileCardProps) => {
   const { birthdate, city, country, gender, links, name, profileUrl, surname, thumbnailUrl, userSubTypes } = athleteProfile;
 
   const roles = userSubTypes?.map((t: string) => t.toUpperCase()) || ['ATHLETE'];
@@ -35,6 +38,17 @@ export const AthleteProfileCard = ({ disciplines, titleAs, ...athleteProfile }: 
             <ul className="flex flex-wrap gap-2">
               {disciplines.map((discipline) => (
                 <li key={discipline}><Discipline gender={gender} variant={discipline} /></li>
+              ))}
+            </ul>
+          ),
+        },
+        {
+          hasOwnRow: true,
+          label: certifications?.length === 1 ? 'Certification' : 'Certifications',
+          value: !!certifications?.length && (
+            <ul className="flex flex-wrap gap-2">
+              {certifications.map((certification) => (
+                <li key={certification}><Badge variant="outline">{CERTIFICATION_LABELS[certification]}</Badge></li>
               ))}
             </ul>
           ),
